@@ -5,6 +5,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { HeaderBar } from "@/components/header";
 
+const GRID_TOP_OFFSET = 55;
+
 export function HeroSection() {
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
   const [mouse, setMouse] = useState<{ x: number; y: number; active: boolean }>({
@@ -13,6 +15,19 @@ export function HeroSection() {
     active: false,
   });
   const [isDragging, setIsDragging] = useState(false);
+  const pointerRef = useRef<{ x: number; y: number; active: boolean }>({
+    x: 0.5,
+    y: 0.5,
+    active: false,
+  });
+
+  const updatePointerRef = (e: React.PointerEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const normX = (e.clientX - rect.left) / rect.width;
+    const normY = (e.clientY - rect.top - GRID_TOP_OFFSET) / Math.max(1, rect.height - GRID_TOP_OFFSET);
+    const inBounds = normX >= 0 && normX <= 1 && normY >= 0 && normY <= 1;
+    pointerRef.current = { x: normX, y: normY, active: inBounds };
+  };
 
   const handlePointerPosition = (e: React.PointerEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -33,6 +48,7 @@ export function HeroSection() {
     setParallax({ x: 0, y: 0 });
     setMouse((prev) => ({ ...prev, active: false }));
     setIsDragging(false);
+    pointerRef.current = { x: 0.5, y: 0.5, active: false };
   };
 
   return (
@@ -40,31 +56,34 @@ export function HeroSection() {
       className="relative isolate min-h-screen overflow-hidden pb-32 pt-3 sm:pt-6"
       onPointerDown={(e) => {
         setIsDragging(true);
+        updatePointerRef(e);
         handlePointerPosition(e);
       }}
       onPointerMove={(e) => {
-        if (!isDragging) return;
-        handlePointerPosition(e);
+        updatePointerRef(e);
+        if (isDragging) {
+          handlePointerPosition(e);
+        }
       }}
       onPointerUp={handlePointerUp}
       onPointerLeave={handlePointerUp}
     >
-      <HeroBackground parallax={parallax} mouse={mouse} />
+      <HeroBackground parallax={parallax} mouse={mouse} pointerRef={pointerRef} />
 
       <div className="relative z-20">
         <HeaderBar />
       </div>
 
-      <div className="relative z-10 mx-auto mt-12 flex max-w-6xl flex-col items-center gap-10 px-4 text-center sm:mt-16">
+      <div className="relative z-10 mx-auto mt-14 flex max-w-6xl flex-col items-center gap-10 px-4 text-center sm:mt-20">
         <div className="space-y-4 sm:space-y-5">
-          <h1 className="text-4xl font-semibold leading-tight text-white sm:text-5xl md:text-6xl lg:text-6xl">
+          <h1 className="text-[44px] font-semibold leading-tight text-white sm:text-[52px] md:text-[64px] lg:text-[68px]">
             <span className="block">AI infrastructure built</span>
             <span className="block text-sky-100">
               for{" "}
               <span className="font-bold text-sky-300">real-time media</span>
             </span>
           </h1>
-          <p className="mx-auto max-w-3xl text-base text-slate-300 sm:text-lg">
+          <p className="mx-auto max-w-3xl text-lg text-slate-300 sm:text-xl">
             Real-time, ready-to-use and extensible media building blocks—deployable on a resilient,
             decentralized auto-scaling network.
           </p>
@@ -89,17 +108,41 @@ export function HeroSection() {
 function HeroBackground({
   parallax,
   mouse,
+  pointerRef,
 }: {
   parallax: { x: number; y: number };
   mouse: { x: number; y: number; active: boolean };
+  pointerRef: React.MutableRefObject<{ x: number; y: number; active: boolean }>;
 }) {
 
   const parallaxRef = useRef(parallax);
   const mouseRef = useRef(mouse);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const capabilities = [
+    { key: "transcoding", name: "Transcoding" },
+    { key: "audio-transcription", name: "Audio transcription" },
+    { key: "video-understanding", name: "Video understanding" },
+    { key: "audio-understanding", name: "Audio understanding" },
+    { key: "video-augmentation", name: "Video augmentation" },
+    { key: "video-enhancement", name: "Video enhancement" },
+    { key: "content-moderation", name: "Content moderation" },
+    { key: "streaming-qos", name: "Streaming QoS" },
+  ];
+  const hueFor = (idx: number) => (210 + idx * 24) % 360;
+  const colorWithAlpha = (idx: number, alpha: number) =>
+    `hsla(${hueFor(idx)}, 80%, 65%, ${alpha})`;
+  const initials = capabilities.map((c) =>
+    c.name
+      .split(" ")
+      .map((word) => word[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase(),
+  );
   const minBlockSize = 0.05;
-  const maxBlockSize = 0.20;
-  const blockCount = 10;
+  const maxBlockSize = 0.2;
+  const hoverIndexRef = useRef<number | null>(null);
+  const labelAlphaRef = useRef(0);
   const blocksRef = useRef<
     Array<{
       x: number;
@@ -109,6 +152,8 @@ function HeroBackground({
       size: number;
       angle: number;
       spin: number;
+      baseSpeed: number;
+      capabilityIdx: number;
     }>
   >([]);
 
@@ -139,15 +184,24 @@ function HeroBackground({
     };
 
     const initBlocks = () => {
-      blocksRef.current = Array.from({ length: blockCount }).map(() => ({
+      blocksRef.current = capabilities.map((_, capIdx) => ({
         x: Math.random(),
         y: Math.random(),
-        vx: (Math.random() - 0.5) * 0.002,
-        vy: (Math.random() - 0.5) * 0.002,
+        ...(() => {
+          const dir = Math.random() * Math.PI * 2;
+          const speed = 0.001 + Math.random() * 0.0012;
+          return {
+            vx: Math.cos(dir) * speed,
+            vy: Math.sin(dir) * speed,
+            baseSpeed: speed,
+          };
+        })(),
         size: minBlockSize + Math.random() * (maxBlockSize - minBlockSize),
         angle: Math.random() * Math.PI * 2,
         spin: (Math.random() - 0.5) * 0.004,
+        capabilityIdx: capIdx,
       }));
+      hoverIndexRef.current = null;
     };
 
     resize();
@@ -165,15 +219,45 @@ function HeroBackground({
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, width, height);
 
-      // Animate blocks
-      blocksRef.current.forEach((b) => {
+      // Determine hovered block and animate
+      const hoverIdx: number | null = (() => {
+        const ptr = pointerRef.current;
+        if (!ptr.active) return null;
+        type HoverCandidate = { idx: number; dist: number };
+        let candidate: HoverCandidate | null = null;
+        blocksRef.current.forEach((b, idx) => {
+          const dx = ptr.x - b.x;
+          const dy = ptr.y - b.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          const radius = b.size * 1.6;
+          if (dist < radius && (!candidate || dist < candidate.dist)) {
+            candidate = { idx, dist };
+          }
+        });
+        if (candidate === null) return null;
+        return (candidate as HoverCandidate).idx;
+      })();
+      hoverIndexRef.current = hoverIdx;
+      const targetLabelAlpha = hoverIdx != null ? 1 : 0;
+      labelAlphaRef.current += (targetLabelAlpha - labelAlphaRef.current) * 0.08;
+
+      blocksRef.current.forEach((b, idx) => {
+        const mag = Math.max(0.00001, Math.sqrt(b.vx * b.vx + b.vy * b.vy));
+        const targetMag = hoverIdx === idx ? 0 : b.baseSpeed;
+        const lerpFactor = hoverIdx === idx ? 0.08 : 0.04;
+        const newMag = mag + (targetMag - mag) * lerpFactor;
+        const scale = newMag / mag;
+        b.vx *= scale;
+        b.vy *= scale;
+
         b.x += b.vx;
         b.y += b.vy;
         b.angle += b.spin;
-        if (b.x < 0) b.x += 1;
-        if (b.x > 1) b.x -= 1;
-        if (b.y < 0) b.y += 1;
-        if (b.y > 1) b.y -= 1;
+        const buffer = 0.12;
+        if (b.x < -buffer) b.x += 1 + buffer * 2;
+        if (b.x > 1 + buffer) b.x -= 1 + buffer * 2;
+        if (b.y < -buffer) b.y += 1 + buffer * 2;
+        if (b.y > 1 + buffer) b.y -= 1 + buffer * 2;
       });
 
       // Draw grid
@@ -235,6 +319,42 @@ function HeroBackground({
       }
       ctx.restore();
 
+      // Draw connections between nearby cubes
+      ctx.save();
+      ctx.strokeStyle = "rgba(120, 195, 255, 0.18)";
+      ctx.lineWidth = 1.3;
+      for (let i = 0; i < blocksRef.current.length; i++) {
+        const a = blocksRef.current[i];
+        const ax = a.x * width;
+        const ay = topOffset + a.y * (height - topOffset);
+
+        const neighbors = blocksRef.current
+          .map((b, idx) => {
+            if (idx === i) return null;
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            return { b, dist };
+          })
+          .filter((v): v is { b: (typeof blocksRef.current)[number]; dist: number } => !!v)
+          .sort((p, q) => p.dist - q.dist)
+          .slice(0, 3);
+
+        neighbors.forEach(({ b, dist }) => {
+          const maxDist = 0.45;
+          if (dist > maxDist) return;
+          const alpha = Math.max(0, 1 - dist / maxDist) * 0.22;
+          ctx.strokeStyle = `rgba(120, 195, 255, ${alpha})`;
+          const bx = b.x * width;
+          const by = topOffset + b.y * (height - topOffset);
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(bx, by);
+          ctx.stroke();
+        });
+      }
+      ctx.restore();
+
       // Draw blocks
       blocksRef.current.forEach((b) => {
         ctx.save();
@@ -275,13 +395,14 @@ function HeroBackground({
         ctx.shadowBlur = 10;
         ctx.shadowOffsetY = depth.y * 0.35;
 
+        const capIdx = b.capabilityIdx;
         // simple painter's algorithm: sort faces by average Y in pseudo-depth space
-        const faces: Array<{ poly: { x: number; y: number }[]; fill: string; depth: number }> = [
-          { poly: left, fill: "rgba(68, 140, 195, 0.3)", depth: 0 },
-          { poly: right, fill: "rgba(88, 170, 220, 0.26)", depth: 0 },
-          { poly: topFace, fill: "rgba(120, 195, 255, 0.17)", depth: 0 },
-          { poly: frontFace, fill: "rgba(90, 148, 205, 0.28)", depth: 0 },
-          { poly: back, fill: "rgba(60, 120, 175, 0.14)", depth: 0 },
+        const faces: Array<{ poly: { x: number; y: number }[]; fill: string; depth: number; name: string }> = [
+          { name: "left", poly: left, fill: colorWithAlpha(capIdx, 0.28), depth: 0 },
+          { name: "right", poly: right, fill: colorWithAlpha(capIdx, 0.24), depth: 0 },
+          { name: "top", poly: topFace, fill: colorWithAlpha(capIdx, 0.2), depth: 0 },
+          { name: "front", poly: frontFace, fill: colorWithAlpha(capIdx, 0.32), depth: 0 },
+          { name: "back", poly: back, fill: "rgba(60, 120, 175, 0.12)", depth: 0 },
         ].map((f) => ({
           ...f,
           depth: f.poly.reduce((acc, p) => acc + p.y, 0) / f.poly.length,
@@ -292,6 +413,19 @@ function HeroBackground({
           .forEach((f) => {
             drawPoly(f.poly, f.fill);
           });
+
+        // initials on front face
+        const frontFaceCenter = frontFace.reduce(
+          (acc, p) => ({ x: acc.x + p.x / frontFace.length, y: acc.y + p.y / frontFace.length }),
+          { x: 0, y: 0 },
+        );
+        ctx.save();
+        ctx.fillStyle = "rgba(245, 250, 255, 0.9)";
+        ctx.font = "600 10px 'Inter', system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(initials[capIdx] || "", frontFaceCenter.x, frontFaceCenter.y);
+        ctx.restore();
 
         // edge accents
         ctx.lineWidth = 1;
@@ -308,6 +442,27 @@ function HeroBackground({
 
         ctx.restore();
       });
+
+      if (hoverIndexRef.current != null && labelAlphaRef.current > 0.01) {
+        const target = blocksRef.current[hoverIndexRef.current];
+        if (target) {
+          const labelX = target.x * width;
+          const labelY =
+            topOffset + target.y * (height - topOffset) - 60;
+          const alpha = labelAlphaRef.current;
+          const text = (capabilities[target.capabilityIdx] || capabilities[0]).name;
+          ctx.save();
+          ctx.font = "600 14px 'Inter', system-ui, -apple-system, sans-serif";
+          ctx.fillStyle = `rgba(173, 216, 255, ${0.9 * alpha})`;
+          ctx.strokeStyle = `rgba(10, 20, 35, ${0.7 * alpha})`;
+          ctx.lineWidth = 3;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.strokeText(text, labelX, labelY);
+          ctx.fillText(text, labelX, labelY);
+          ctx.restore();
+        }
+      }
 
       raf = requestAnimationFrame(draw);
     };

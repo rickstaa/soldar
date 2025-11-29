@@ -21,7 +21,7 @@ const navLinks = [
   { label: "Docs", href: "#" },
 ];
 
-const solutions = [
+export const solutions = [
   {
     title: "Transcoding",
     description: "Multi-format, streaming-ready outputs at scale.",
@@ -75,26 +75,27 @@ export function HeaderBar() {
 
   return (
     <header className="relative">
-      <div className="mx-auto max-w-6xl px-4 pt-1">
-        <div className="flex w-full items-center gap-3 rounded-full bg-[#1f242b]/90 px-3 py-1.25 shadow-[0_10px_40px_-28px_rgba(0,0,0,0.85)] backdrop-blur-md md:gap-5 md:px-3.5 md:py-1.5">
-          <div className="flex items-center gap-1">
-            <span
-              className="relative inline-block w-6 h-6 transition-transform duration-200 cursor-pointer hover:scale-110"
-              title="Refresh page"
-              onClick={() => window.location.reload()}
-            >
+      <div className="mx-auto max-w-6xl px-4 pt-0.5">
+        <div className="flex h-12 w-full items-center gap-3 rounded-full bg-[#1f242b]/90 px-4 shadow-[0_10px_40px_-28px_rgba(0,0,0,0.85)] backdrop-blur-md md:gap-5 md:px-4">
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="flex items-center gap-2 cursor-pointer"
+            aria-label="Reload soldar.io"
+          >
+            <span className="relative inline-block w-6 h-6 transition-transform duration-200 hover:scale-110">
               <span className="absolute left-1/2 bottom-0 -translate-x-1/2 w-4 h-4 rounded-full bg-sky-400/40 blur-[8px] z-0 animate-pulse"></span>
               <Image
                 src="/cube.png"
                 alt="soldar.io logo"
-                width={25}
-                height={25}
+                width={24}
+                height={24}
                 className="relative z-10"
                 priority={false}
               />
             </span>
             <span className="text-xs font-semibold text-slate-50 sm:text-[13px]">soldar.io</span>
-          </div>
+          </button>
 
           <nav className="hidden flex-1 items-center justify-center md:flex">
             <NavigationMenu className="flex-1 justify-center">
