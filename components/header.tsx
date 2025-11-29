@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Logo, LogoMark } from "@/components/logo";
+import { cn } from "@/lib/utils";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -49,6 +50,25 @@ export const solutions = [
   },
 ];
 
+function HeaderShell({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex h-13 w-full max-w-6xl items-center gap-3 rounded-full bg-[#1f242b]/90 px-4 shadow-[0_10px_40px_-28px_rgba(0,0,0,0.85)] backdrop-blur-md",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
 export function HeaderBar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [expandedSection, setExpandedSection] = useState<string | null>("Solutions");
@@ -68,7 +88,6 @@ export function HeaderBar() {
     | { label: string; children: typeof solutions };
 
   const mobileLinks: MobileLink[] = [
-    { label: "Builder", href: "#" },
     { label: "Solutions", children: solutions },
     ...navLinks,
   ];
@@ -76,53 +95,36 @@ export function HeaderBar() {
   return (
     <header className="relative">
       <div className="mx-auto max-w-6xl px-4 pt-0.5">
-        <div className="flex h-12 w-full items-center gap-3 rounded-full bg-[#1f242b]/90 px-4 shadow-[0_10px_40px_-28px_rgba(0,0,0,0.85)] backdrop-blur-md md:gap-5 md:px-4">
+          <HeaderShell className="md:h-12 md:gap-5 md:px-4 w-full justify-between">
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="flex items-center gap-2 cursor-pointer"
+            className="group flex items-center gap-2 cursor-pointer"
             aria-label="Reload soldar.io"
           >
-            <span className="relative inline-block w-6 h-6 transition-transform duration-200 hover:scale-110">
-              <span className="absolute left-1/2 bottom-0 -translate-x-1/2 w-4 h-4 rounded-full bg-sky-400/40 blur-[8px] z-0 animate-pulse"></span>
-              <Image
-                src="/cube.png"
-                alt="soldar.io logo"
-                width={24}
-                height={24}
-                className="relative z-10"
-                priority={false}
-              />
-            </span>
-            <span className="text-xs font-semibold text-slate-50 sm:text-[13px]">soldar.io</span>
+            <Logo
+              size={28}
+              className="cursor-pointer"
+              markClassName="transition-transform duration-200 group-hover:scale-120"
+              glowClassName="animate-pulse"
+            />
           </button>
 
-          <nav className="hidden flex-1 items-center justify-center md:flex">
+          <nav className="hidden flex-1 items-center justify-center [@media(min-width:840px)]:flex">
             <NavigationMenu className="flex-1 justify-center">
               <NavigationMenuItem>
-                <NavigationMenuLink asChild>
-                  <Link
-                    href="#"
-                    className="rounded-full px-2.5 py-1.5 text-sm font-medium text-slate-100 transition hover:bg-white/10 hover:text-white"
-                  >
-                    Builder
-                  </Link>
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-
-              <NavigationMenuItem>
-                <NavigationMenuTrigger className="rounded-full px-3 py-1.5 text-sm font-medium text-slate-100 transition hover:bg-white/10 hover:text-white">
+                <NavigationMenuTrigger className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-sm font-medium text-slate-100 transition hover:bg-white/10 hover:text-white">
                   Solutions
                 </NavigationMenuTrigger>
-                <NavigationMenuContent className="sm:w-[520px]">
-                  <div className="overflow-hidden rounded-2xl bg-[#161b24]/95 p-5 shadow-[0_25px_70px_-45px_rgba(0,0,0,0.8)] backdrop-blur">
-                    <div className="rounded-xl bg-[#0f141c]/95 px-5 py-5">
-                      <div className="grid gap-x-0 gap-y-4 sm:grid-cols-2">
+                <NavigationMenuContent className="sm:w-[520px] !border-0 !shadow-none !bg-transparent">
+                  <div className="overflow-hidden rounded-2xl bg-[#1f242b] p-3 shadow-[0_25px_70px_-45px_rgba(0,0,0,0.8)]">
+                    <div className="rounded-xl bg-[#151922] px-2.5 py-2.5">
+                      <div className="grid gap-x-1 gap-y-1 sm:grid-cols-2">
                         {solutions.map((solution) => (
                           <NavigationMenuLink asChild key={solution.title}>
                             <Link
                               href={solution.href}
-                              className="group flex items-start gap-2 rounded-lg px-1 py-1 text-left transition hover:bg-white/5"
+                              className="group flex items-start gap-2 rounded-lg px-1.5 py-1.5 text-left transition hover:bg-white/8"
                             >
                               <span className="space-y-1">
                                 <p className="text-sm font-semibold text-slate-100 group-hover:text-white">
@@ -140,7 +142,7 @@ export function HeaderBar() {
                     <NavigationMenuLink asChild>
                       <Link
                         href="#"
-                        className="mt-4 flex items-center justify-between rounded-xl px-4 py-3 text-left transition hover:bg-white/5"
+                        className="mt-2 flex items-center justify-between rounded-xl px-4 py-3 text-left transition hover:bg-white/8"
                       >
                         <div className="space-y-0.5">
                           <p className="text-sm font-semibold text-white">View example blocks</p>
@@ -172,7 +174,7 @@ export function HeaderBar() {
             </NavigationMenu>
           </nav>
 
-          <div className="hidden items-center gap-2 md:flex">
+          <div className="hidden items-center gap-2 [@media(min-width:840px)]:flex">
             <Button
               variant="ghost"
               size="sm"
@@ -189,7 +191,7 @@ export function HeaderBar() {
             </Button>
           </div>
 
-          <div className="ml-auto flex flex-1 items-center justify-end md:hidden">
+          <div className="ml-auto flex flex-1 items-center justify-end [@media(min-width:840px)]:hidden">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
@@ -199,7 +201,7 @@ export function HeaderBar() {
               <Menu className="h-5 w-5" />
             </button>
           </div>
-        </div>
+        </HeaderShell>
       </div>
 
       {mobileOpen && (
@@ -208,43 +210,55 @@ export function HeaderBar() {
             className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(94,186,255,0.12),transparent_38%),linear-gradient(180deg,rgba(10,14,22,0.96),rgba(7,9,15,0.98))]"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="relative z-10 flex h-full w-full flex-col px-3 pb-10 pt-4 sm:px-5">
-            <div className="sticky top-0 mb-4 flex w-full items-center justify-between gap-3 rounded-full bg-[#1f242b]/95 px-3.5 py-1.5 shadow-[0_18px_60px_-30px_rgba(0,0,0,0.7)] backdrop-blur-md">
-              <div className="flex items-center gap-2">
-                <span
-                  className="relative inline-block h-7 w-7 cursor-pointer transition-transform duration-200 hover:scale-105"
-                  title="Refresh page"
+          <div className="relative z-10 flex h-full w-full flex-col pb-10 pt-4.5 overflow-y-auto">
+            <div className="mx-auto mb-4 w-full max-w-6xl px-4">
+              <HeaderShell className="w-full justify-between">
+                <button
+                  type="button"
                   onClick={() => window.location.reload()}
+                  className="group flex items-center gap-2 cursor-pointer"
+                  aria-label="Reload soldar.io"
                 >
-                  <span className="absolute left-1/2 bottom-0 -translate-x-1/2 w-4 h-4 rounded-full bg-sky-400/35 blur-[8px] z-0" />
-                  <Image
-                    src="/cube.png"
-                    alt="soldar.io logo"
-                    width={24}
-                    height={24}
-                    className="relative z-10"
+                  <Logo
+                    size={28}
+                    className="cursor-pointer"
+                    markClassName="transition-transform duration-200 group-hover:scale-120"
+                    glowClassName="animate-pulse"
                   />
-                </span>
-                <span className="text-sm font-semibold text-slate-50">soldar.io</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setMobileOpen(false)}
-                className="inline-flex h-10 w-10 items-center justify-center text-slate-100 transition hover:scale-105"
-                aria-label="Close menu"
-              >
-                <X className="h-5 w-5" />
-              </button>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen(false)}
+                  className="inline-flex h-10 w-10 items-center justify-center text-slate-100 transition hover:scale-105"
+                  aria-label="Close menu"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </HeaderShell>
             </div>
 
-            <div className="flex-1 overflow-y-auto rounded-2xl border border-white/10 bg-[#0d121a]/92 shadow-[0_30px_80px_-50px_rgba(0,0,0,0.85)] backdrop-blur-md">
-              <div className="divide-y divide-white/8">
+            <div className="mt-1.5 mb-4 flex gap-5 px-5">
+              <Button
+                variant="ghost"
+                className="h-10 flex-1 rounded-full border border-white/12 bg-white/5 text-slate-100 hover:border-white/25 hover:bg-white/10"
+              >
+                Log in
+              </Button>
+              <Button
+                className="group h-10 flex-1 rounded-full border border-sky-300/50 bg-gradient-to-r from-sky-400/80 to-cyan-500/85 text-slate-950 shadow-lg shadow-sky-500/20 transition hover:from-sky-300 hover:to-cyan-400"
+              >
+                <span className="flex-1 text-sm font-semibold">Start building</span>
+                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+              </Button>
+            </div>
+          
+            <div className="flex-1 rounded-2xl mx-2">
+              <div className="divide-y divide-white/8 px-4">
                 {mobileLinks.map((item) => {
-                  // Type guard to check if item has children
                   if ("children" in item) {
                     const isOpen = expandedSection === item.label;
                     return (
-                      <div key={item.label} className="px-4 py-3">
+                      <div key={item.label} className="px-2 py-3">
                         <button
                           type="button"
                           onClick={() =>
@@ -289,7 +303,7 @@ export function HeaderBar() {
                     <Link
                       key={item.label}
                       href={item.href}
-                      className="block px-4 py-3 text-lg font-semibold text-slate-50 transition hover:bg-white/5"
+                      className="block px-2 py-3 text-lg font-semibold text-slate-50 transition hover:bg-white/5"
                       onClick={() => setMobileOpen(false)}
                     >
                       {item.label}
@@ -297,21 +311,6 @@ export function HeaderBar() {
                   );
                 })}
               </div>
-            </div>
-
-            <div className="mt-4 flex gap-2">
-              <Button
-                variant="ghost"
-                className="h-10 flex-1 rounded-full border border-white/12 bg-white/5 text-slate-100 hover:border-white/25 hover:bg-white/10"
-              >
-                Log in
-              </Button>
-              <Button
-                className="group h-10 flex-1 rounded-full border border-sky-300/50 bg-gradient-to-r from-sky-400/80 to-cyan-500/85 text-slate-950 shadow-lg shadow-sky-500/20 transition hover:from-sky-300 hover:to-cyan-400"
-              >
-                <span className="flex-1 text-sm font-semibold">Start building</span>
-                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-              </Button>
             </div>
           </div>
         </div>

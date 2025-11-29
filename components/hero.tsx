@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { HeaderBar } from "@/components/header";
 
-const GRID_TOP_OFFSET = 55;
+const GRID_TOP_OFFSET = 50;
 
 export function HeroSection() {
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
@@ -53,7 +53,7 @@ export function HeroSection() {
 
   return (
     <section
-      className="relative isolate min-h-screen overflow-hidden pb-32 pt-3 sm:pt-6"
+      className="relative isolate min-h-screen overflow-hidden pb-32 pt-4 sm:pt-6"
       onPointerDown={(e) => {
         setIsDragging(true);
         updatePointerRef(e);
@@ -140,7 +140,7 @@ function HeroBackground({
       .toUpperCase(),
   );
   const minBlockSize = 0.05;
-  const maxBlockSize = 0.2;
+  const maxBlockSize = 0.14;
   const hoverIndexRef = useRef<number | null>(null);
   const labelAlphaRef = useRef(0);
   const blocksRef = useRef<
@@ -174,7 +174,7 @@ function HeroBackground({
     const dpr = window.devicePixelRatio || 1;
     const gridX = 32;
     const gridY = 18;
-    const topOffset = 55;
+    const topOffset = GRID_TOP_OFFSET;
 
     const resize = () => {
       canvas.width = canvas.clientWidth * dpr;
