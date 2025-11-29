@@ -7,15 +7,14 @@ import { HeaderBar } from "@/components/header";
 
 export function HeroSection() {
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
-  const [mouse, setMouse] = useState<{ x: number; y: number; active: boolean }>(
-    {
-      x: 0.5,
-      y: 0.5,
-      active: false,
-    }
-  );
+  const [mouse, setMouse] = useState<{ x: number; y: number; active: boolean }>({
+    x: 0.5,
+    y: 0.5,
+    active: false,
+  });
+  const [isDragging, setIsDragging] = useState(false);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+  const handlePointerPosition = (e: React.PointerEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const normX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
     const normY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
@@ -30,16 +29,25 @@ export function HeroSection() {
     });
   };
 
-  const handleMouseLeave = () => {
+  const handlePointerUp = () => {
     setParallax({ x: 0, y: 0 });
     setMouse((prev) => ({ ...prev, active: false }));
+    setIsDragging(false);
   };
 
   return (
     <section
       className="relative isolate min-h-screen overflow-hidden pb-32 pt-3 sm:pt-6"
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      onPointerDown={(e) => {
+        setIsDragging(true);
+        handlePointerPosition(e);
+      }}
+      onPointerMove={(e) => {
+        if (!isDragging) return;
+        handlePointerPosition(e);
+      }}
+      onPointerUp={handlePointerUp}
+      onPointerLeave={handlePointerUp}
     >
       <HeroBackground parallax={parallax} mouse={mouse} />
 
@@ -89,6 +97,9 @@ function HeroBackground({
   const parallaxRef = useRef(parallax);
   const mouseRef = useRef(mouse);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const minBlockSize = 0.05;
+  const maxBlockSize = 0.20;
+  const blockCount = 10;
   const blocksRef = useRef<
     Array<{
       x: number;
@@ -96,6 +107,8 @@ function HeroBackground({
       vx: number;
       vy: number;
       size: number;
+      angle: number;
+      spin: number;
     }>
   >([]);
 
@@ -116,7 +129,7 @@ function HeroBackground({
     const dpr = window.devicePixelRatio || 1;
     const gridX = 32;
     const gridY = 18;
-    const blockCount = 8;
+    const topOffset = 55;
 
     const resize = () => {
       canvas.width = canvas.clientWidth * dpr;
@@ -131,7 +144,9 @@ function HeroBackground({
         y: Math.random(),
         vx: (Math.random() - 0.5) * 0.002,
         vy: (Math.random() - 0.5) * 0.002,
-        size: 0.02 + Math.random() * 0.05,
+        size: minBlockSize + Math.random() * (maxBlockSize - minBlockSize),
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.004,
       }));
     };
 
@@ -154,6 +169,7 @@ function HeroBackground({
       blocksRef.current.forEach((b) => {
         b.x += b.vx;
         b.y += b.vy;
+        b.angle += b.spin;
         if (b.x < 0) b.x += 1;
         if (b.x > 1) b.x -= 1;
         if (b.y < 0) b.y += 1;
@@ -166,10 +182,6 @@ function HeroBackground({
           // Grid point
           let gx = i / gridX;
           let gy = j / gridY;
-
-          // Parallax
-          gx += (parallaxRef.current.x / 100) * (gx - 0.5);
-          gy += (parallaxRef.current.y / 100) * (gy - 0.5);
 
           // Only deform points not on the first two or last two rows/columns
           if (i > 1 && i < gridX - 1 && j > 1 && j < gridY - 1) {
@@ -204,7 +216,7 @@ function HeroBackground({
         for (let j = 0; j <= gridY; j++) {
           const pt = (window as any)._grid[i + "," + j];
           const px = pt.x * width;
-          const py = pt.y * height;
+          const py = topOffset + pt.y * (height - topOffset);
           if (j === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         }
@@ -215,7 +227,7 @@ function HeroBackground({
         for (let i = 0; i <= gridX; i++) {
           const pt = (window as any)._grid[i + "," + j];
           const px = pt.x * width;
-          const py = pt.y * height;
+          const py = topOffset + pt.y * (height - topOffset);
           if (i === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         }
@@ -226,13 +238,74 @@ function HeroBackground({
       // Draw blocks
       blocksRef.current.forEach((b) => {
         ctx.save();
-        ctx.shadowColor = "rgba(94, 188, 255, 0.18)";
-        ctx.shadowBlur = 16;
-        ctx.fillStyle = "rgba(120, 195, 255, 0.22)";
-        ctx.translate(b.x * width, b.y * height);
-        ctx.rotate((b.x + b.y) * 0.3);
+        ctx.translate(b.x * width, topOffset + b.y * (height - topOffset));
+        ctx.rotate(b.angle);
+
         const size = b.size * Math.min(width, height);
-        ctx.fillRect(-size / 2, -size / 2, size, size);
+
+        const front = [
+          { x: -size / 2, y: size / 2 }, // bottom-left
+          { x: size / 2, y: size / 2 }, // bottom-right
+          { x: size / 2, y: -size / 2 }, // top-right
+          { x: -size / 2, y: -size / 2 }, // top-left
+        ];
+
+        // single depth vector to keep proportions cube-like
+        const depth = { x: size * 0.38, y: -size * 0.38 };
+        const back = front.map((p) => ({ x: p.x + depth.x, y: p.y + depth.y }));
+
+        const left = [front[3], front[0], back[0], back[3]];
+        const right = [front[1], front[2], back[2], back[1]];
+        const topFace = [front[3], front[2], back[2], back[3]];
+        const frontFace = front;
+
+        const drawPoly = (points: { x: number; y: number }[], fill: string) => {
+          ctx.beginPath();
+          points.forEach((p, idx) => {
+            if (idx === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          });
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+        };
+
+        // subtle lift shadow
+        ctx.shadowColor = "rgba(38, 140, 240, 0.16)";
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = depth.y * 0.35;
+
+        // simple painter's algorithm: sort faces by average Y in pseudo-depth space
+        const faces: Array<{ poly: { x: number; y: number }[]; fill: string; depth: number }> = [
+          { poly: left, fill: "rgba(68, 140, 195, 0.3)", depth: 0 },
+          { poly: right, fill: "rgba(88, 170, 220, 0.26)", depth: 0 },
+          { poly: topFace, fill: "rgba(120, 195, 255, 0.17)", depth: 0 },
+          { poly: frontFace, fill: "rgba(90, 148, 205, 0.28)", depth: 0 },
+          { poly: back, fill: "rgba(60, 120, 175, 0.14)", depth: 0 },
+        ].map((f) => ({
+          ...f,
+          depth: f.poly.reduce((acc, p) => acc + p.y, 0) / f.poly.length,
+        }));
+
+        faces
+          .sort((a, b) => a.depth - b.depth)
+          .forEach((f) => {
+            drawPoly(f.poly, f.fill);
+          });
+
+        // edge accents
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "rgba(150, 210, 255, 0.12)";
+        faces.forEach((f) => {
+          ctx.beginPath();
+          f.poly.forEach((p, idx) => {
+            if (idx === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          });
+          ctx.closePath();
+          ctx.stroke();
+        });
+
         ctx.restore();
       });
 
