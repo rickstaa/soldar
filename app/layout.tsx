@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AI Video Workflows | Livepeer",
+  title: "soldar: Realtime AI Media Blocks",
   description:
-    "Build scalable AI video workflows with Livepeer: video understanding, transcoding, augmentation, and real-time delivery.",
+    "Composable media primitives for ingest, understanding, enhancement, and delivery—built for realtime AI-powered video and audio.",
 };
 
 export default function RootLayout({
