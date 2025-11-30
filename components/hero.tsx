@@ -5,16 +5,20 @@ import React, { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { HeaderBar } from "@/components/header";
 
-const GRID_TOP_OFFSET = 50;
+const GRID_TOP_OFFSET = 52;
+type Vec2 = { x: number; y: number };
 
 export function HeroSection() {
-  const [parallax, setParallax] = useState({ x: 0, y: 0 });
+  const [parallax, setParallax] = useState<Vec2>({ x: 0, y: 0 });
   const [mouse, setMouse] = useState<{ x: number; y: number; active: boolean }>({
     x: 0.5,
     y: 0.5,
     active: false,
   });
   const [isDragging, setIsDragging] = useState(false);
+  const parallaxTargetRef = useRef<Vec2>({ x: 0, y: 0 });
+  const parallaxCurrentRef = useRef<Vec2>({ x: 0, y: 0 });
+  const parallaxFrameRef = useRef<number | null>(null);
   const pointerRef = useRef<{ x: number; y: number; active: boolean }>({
     x: 0.5,
     y: 0.5,
@@ -33,10 +37,10 @@ export function HeroSection() {
     const rect = e.currentTarget.getBoundingClientRect();
     const normX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
     const normY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-    setParallax({
-      x: normX * 14,
-      y: normY * 10,
-    });
+    parallaxTargetRef.current = {
+      x: normX * 10,
+      y: normY * 6,
+    };
     setMouse({
       x: (e.clientX - rect.left) / rect.width,
       y: (e.clientY - rect.top) / rect.height,
@@ -45,11 +49,40 @@ export function HeroSection() {
   };
 
   const handlePointerUp = () => {
-    setParallax({ x: 0, y: 0 });
+    parallaxTargetRef.current = { x: 0, y: 0 };
     setMouse((prev) => ({ ...prev, active: false }));
     setIsDragging(false);
     pointerRef.current = { x: 0.5, y: 0.5, active: false };
   };
+
+  useEffect(() => {
+    const tick = () => {
+      const current = parallaxCurrentRef.current;
+      const target = parallaxTargetRef.current;
+      const lerpFactor = 0.06;
+
+      const next = {
+        x: current.x + (target.x - current.x) * lerpFactor,
+        y: current.y + (target.y - current.y) * lerpFactor,
+      };
+
+      parallaxCurrentRef.current = next;
+
+      setParallax((prev) => {
+        if (Math.abs(next.x - prev.x) < 0.01 && Math.abs(next.y - prev.y) < 0.01) {
+          return prev;
+        }
+        return next;
+      });
+
+      parallaxFrameRef.current = requestAnimationFrame(tick);
+    };
+
+    parallaxFrameRef.current = requestAnimationFrame(tick);
+    return () => {
+      if (parallaxFrameRef.current) cancelAnimationFrame(parallaxFrameRef.current);
+    };
+  }, []);
 
   return (
     <section
@@ -74,7 +107,12 @@ export function HeroSection() {
         <HeaderBar />
       </div>
 
-      <div className="relative z-10 mx-auto mt-14 flex max-w-6xl flex-col items-center gap-10 px-4 text-center sm:mt-20">
+      <div
+        className="relative z-10 mx-auto mt-14 flex max-w-6xl flex-col items-center gap-10 px-4 text-center sm:mt-20 will-change-transform"
+        style={{
+          transform: `translate3d(${parallax.x * 0.35}px, ${parallax.y * 0.35}px, 0)`,
+        }}
+      >
         <div className="space-y-4 sm:space-y-5">
           <h1 className="text-[44px] font-semibold leading-tight text-white sm:text-[52px] md:text-[64px] lg:text-[68px]">
             <span className="block">AI infrastructure built</span>
@@ -398,11 +436,11 @@ function HeroBackground({
         const capIdx = b.capabilityIdx;
         // simple painter's algorithm: sort faces by average Y in pseudo-depth space
         const faces: Array<{ poly: { x: number; y: number }[]; fill: string; depth: number; name: string }> = [
-          { name: "left", poly: left, fill: colorWithAlpha(capIdx, 0.28), depth: 0 },
-          { name: "right", poly: right, fill: colorWithAlpha(capIdx, 0.24), depth: 0 },
-          { name: "top", poly: topFace, fill: colorWithAlpha(capIdx, 0.2), depth: 0 },
-          { name: "front", poly: frontFace, fill: colorWithAlpha(capIdx, 0.32), depth: 0 },
-          { name: "back", poly: back, fill: "rgba(60, 120, 175, 0.12)", depth: 0 },
+          { name: "left", poly: left, fill: colorWithAlpha(capIdx, 0.36), depth: 0 },
+          { name: "right", poly: right, fill: colorWithAlpha(capIdx, 0.32), depth: 0 },
+          { name: "top", poly: topFace, fill: colorWithAlpha(capIdx, 0.28), depth: 0 },
+          { name: "front", poly: frontFace, fill: colorWithAlpha(capIdx, 0.46), depth: 0 },
+          { name: "back", poly: back, fill: "rgba(60, 120, 175, 0.16)", depth: 0 },
         ].map((f) => ({
           ...f,
           depth: f.poly.reduce((acc, p) => acc + p.y, 0) / f.poly.length,
@@ -481,7 +519,10 @@ function HeroBackground({
   }, []);
 
   return (
-    <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+    <div
+      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden will-change-transform"
+      style={{ transform: `translate3d(${parallax.x}px, ${parallax.y}px, 0)` }}
+    >
       <canvas ref={canvasRef} className="h-full w-full" />
     </div>
   );

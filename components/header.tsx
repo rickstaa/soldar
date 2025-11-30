@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Logo, LogoMark } from "@/components/logo";
@@ -71,7 +71,16 @@ function HeaderShell({
 
 export function HeaderBar() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [expandedSection, setExpandedSection] = useState<string | null>("Solutions");
+  const [expandedSection, setExpandedSection] = useState<string | null>(null);
+  const [drawerVisible, setDrawerVisible] = useState(false);
+  const [drawerShown, setDrawerShown] = useState(false);
+  const mobileOpenRef = useRef(mobileOpen);
+  const closedByBreakpoint = useRef(false);
+  const drawerAnimMs = 420;
+
+  useEffect(() => {
+    mobileOpenRef.current = mobileOpen;
+  }, [mobileOpen]);
 
   useEffect(() => {
     if (mobileOpen) {
@@ -82,6 +91,39 @@ export function HeaderBar() {
 
     return () => document.body.classList.remove("overflow-hidden");
   }, [mobileOpen]);
+
+  useEffect(() => {
+    if (mobileOpen) setExpandedSection(null);
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    if (mobileOpen) {
+      setDrawerVisible(true);
+      requestAnimationFrame(() => setDrawerShown(true));
+      return;
+    }
+    setDrawerShown(false);
+    const timer = setTimeout(() => setDrawerVisible(false), drawerAnimMs);
+    return () => clearTimeout(timer);
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 840px)");
+    const handleChange = (e: MediaQueryListEvent | MediaQueryList) => {
+      if (e.matches) {
+        if (mobileOpenRef.current) {
+          closedByBreakpoint.current = true;
+          setMobileOpen(false);
+        }
+      } else if (closedByBreakpoint.current) {
+        setMobileOpen(true);
+        closedByBreakpoint.current = false;
+      }
+    };
+    handleChange(mq);
+    mq.addEventListener("change", handleChange);
+    return () => mq.removeEventListener("change", handleChange);
+  }, []);
 
   type MobileLink =
     | { label: string; href: string }
@@ -204,15 +246,28 @@ export function HeaderBar() {
         </HeaderShell>
       </div>
 
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex flex-col bg-[#05070c]/80 backdrop-blur">
+      {drawerVisible && (
+        <div
+          className={cn(
+            "fixed inset-0 z-50 flex flex-col bg-[#05070c]/80 backdrop-blur transition-all duration-400 ease-out",
+            drawerShown ? "opacity-100 translate-y-0" : "pointer-events-none opacity-0 translate-y-2",
+          )}
+        >
           <div
-            className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(94,186,255,0.12),transparent_38%),linear-gradient(180deg,rgba(10,14,22,0.96),rgba(7,9,15,0.98))]"
+            className={cn(
+              "absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(94,186,255,0.12),transparent_38%),linear-gradient(180deg,rgba(10,14,22,0.96),rgba(7,9,15,0.98))] transition-opacity duration-400 ease-out",
+              drawerShown ? "opacity-100" : "opacity-0",
+            )}
             onClick={() => setMobileOpen(false)}
           />
-          <div className="relative z-10 flex h-full w-full flex-col pb-10 pt-4.5 overflow-y-auto">
-            <div className="mx-auto mb-4 w-full max-w-6xl px-4">
-              <HeaderShell className="w-full justify-between">
+          <div
+            className={cn(
+              "relative z-10 flex h-full w-full flex-col pb-10 pt-4 sm:pt-6 overflow-y-auto transition-transform duration-400 ease-out",
+              drawerShown ? "translate-y-0" : "translate-y-1.5",
+            )}
+          >
+            <div className="mx-auto mb-4 w-full max-w-6xl px-4 pt-0.5">
+              <HeaderShell className="md:h-12 md:gap-5 md:px-4 w-full justify-between">
                 <button
                   type="button"
                   onClick={() => window.location.reload()}
@@ -237,15 +292,15 @@ export function HeaderBar() {
               </HeaderShell>
             </div>
 
-            <div className="mt-1.5 mb-4 flex gap-5 px-5">
+            <div className="mt-1.5 mb-4 flex items-center justify-between gap-4 px-5">
               <Button
                 variant="ghost"
-                className="h-10 flex-1 rounded-full border border-white/12 bg-white/5 text-slate-100 hover:border-white/25 hover:bg-white/10"
+                className="h-10 max-w-[240px] flex-1 basis-0 rounded-full border border-white/12 bg-white/5 text-slate-100 hover:border-white/25 hover:bg-white/10"
               >
                 Log in
               </Button>
               <Button
-                className="group h-10 flex-1 rounded-full border border-sky-300/50 bg-gradient-to-r from-sky-400/80 to-cyan-500/85 text-slate-950 shadow-lg shadow-sky-500/20 transition hover:from-sky-300 hover:to-cyan-400"
+                className="group h-10 max-w-[240px] flex-1 basis-0 rounded-full border border-sky-300/50 bg-gradient-to-r from-sky-400/80 to-cyan-500/85 text-slate-950 shadow-lg shadow-sky-500/20 transition hover:from-sky-300 hover:to-cyan-400"
               >
                 <span className="flex-1 text-sm font-semibold">Start building</span>
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -258,7 +313,7 @@ export function HeaderBar() {
                   if ("children" in item) {
                     const isOpen = expandedSection === item.label;
                     return (
-                      <div key={item.label} className="px-2 py-3">
+                      <div key={item.label} className="px-2 py-4">
                         <button
                           type="button"
                           onClick={() =>
@@ -272,29 +327,42 @@ export function HeaderBar() {
                             className={`h-5 w-5 transition-transform ${isOpen ? "rotate-180" : ""}`}
                           />
                         </button>
-                        {isOpen && (
-                          <div className="mt-2 space-y-2 px-1">
+                        <div
+                          className={cn(
+                            "overflow-hidden transition-all duration-250 ease-out",
+                            isOpen
+                              ? "mt-2 max-h-[560px] opacity-100"
+                              : "max-h-0 opacity-0",
+                          )}
+                          aria-hidden={!isOpen}
+                        >
+                          <div
+                            className={cn(
+                              "space-y-2 px-1 pb-1 pt-1.5 transition-transform duration-250 ease-out",
+                              isOpen ? "translate-y-0" : "-translate-y-1",
+                              isOpen ? "pointer-events-auto" : "pointer-events-none",
+                            )}
+                          >
                             {item.children.map((child) => (
                               <Link
                                 key={child.title}
                                 href={child.href}
-                                className="block rounded-lg px-2 py-2 text-sm font-medium text-slate-200 transition hover:bg-white/5 hover:text-white"
+                                className="block rounded-lg px-2 py-2 text-sm font-semibold text-slate-400 transition hover:bg-white/5 hover:text-white"
                                 onClick={() => setMobileOpen(false)}
                               >
-                                <div className="font-semibold text-slate-50/95">{child.title}</div>
-                                <div className="text-[13px] text-slate-400">{child.description}</div>
+                                {child.title}
                               </Link>
                             ))}
                             <Link
                               href="#"
-                              className="group flex items-center justify-between rounded-lg px-2 py-3 text-sm font-semibold text-slate-100 transition hover:bg-white/5"
+                              className="group flex items-center justify-between rounded-lg px-2 py-3 text-sm font-semibold text-slate-400 transition hover:bg-white/5 hover:text-white"
                               onClick={() => setMobileOpen(false)}
                             >
                               <span>View example blocks</span>
                               <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                             </Link>
                           </div>
-                        )}
+                        </div>
                       </div>
                     );
                   }
@@ -303,7 +371,7 @@ export function HeaderBar() {
                     <Link
                       key={item.label}
                       href={item.href}
-                      className="block px-2 py-3 text-lg font-semibold text-slate-50 transition hover:bg-white/5"
+                      className="block px-2 py-4 text-lg font-semibold text-slate-50 transition hover:bg-white/5"
                       onClick={() => setMobileOpen(false)}
                     >
                       {item.label}
