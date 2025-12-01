@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -18,6 +18,7 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signInWithPopup,
+  onAuthStateChanged,
 } from "firebase/auth";
 
 import { Button } from "@/components/ui/button";
@@ -47,6 +48,7 @@ type Mode = "login" | "signup";
 
 function AuthPageInner() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const initialMode = useMemo<Mode>(() => {
     const param = searchParams?.get("mode");
     return param === "signup" ? "signup" : "login";
@@ -81,10 +83,13 @@ function AuthPageInner() {
       if (mode === "login") {
         await signInWithEmailAndPassword(auth, email, password);
         setMessage("Logged in successfully.");
+        router.replace("/dashboard");
       } else {
         await createUserWithEmailAndPassword(auth, email, password);
         setMessage("Account created and signed in.");
+        router.replace("/dashboard");
       }
+      router.replace("/dashboard");
     } catch (err) {
       const friendly = err instanceof Error ? err.message : "Something went wrong";
       setError(friendly);
@@ -107,6 +112,8 @@ function AuthPageInner() {
     try {
       await signInWithPopup(auth, getGoogleProvider());
       setMessage("Signed in with Google.");
+      router.replace("/dashboard");
+      router.replace("/dashboard");
     } catch (err) {
       const friendly = err instanceof Error ? err.message : "Unable to sign in with Google";
       setError(friendly);
@@ -114,6 +121,29 @@ function AuthPageInner() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    const auth = getFirebaseAuth();
+    if (!auth) return;
+    if (auth.currentUser) {
+      router.replace("/dashboard");
+    }
+    const unsub = onAuthStateChanged(auth, (user) => {
+      if (user) router.replace("/dashboard");
+    });
+    return () => unsub();
+  }, [router]);
+
+  useEffect(() => {
+    const auth = getFirebaseAuth();
+    if (!auth) return;
+    const unsub = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        router.replace("/dashboard");
+      }
+    });
+    return () => unsub();
+  }, [router]);
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#060811] via-[#060a13] to-[#05060d] text-white">
