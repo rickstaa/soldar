@@ -167,7 +167,6 @@ function HeroBackground({
     { key: "video-augmentation", name: "Video augmentation" },
     { key: "video-enhancement", name: "Video enhancement" },
     { key: "content-moderation", name: "Content moderation" },
-    { key: "streaming-qos", name: "Streaming QoS" },
   ];
   const hueFor = (idx: number) => (210 + idx * 24) % 360;
   const colorWithAlpha = (idx: number, alpha: number) =>
@@ -180,10 +179,17 @@ function HeroBackground({
       .slice(0, 2)
       .toUpperCase(),
   );
-  const minBlockSize = 0.05;
-  const maxBlockSize = 0.14;
   const hoverIndexRef = useRef<number | null>(null);
   const labelAlphaRef = useRef(0);
+  const labelAnchorsRef = useRef<Array<{ x: number; y: number; offset: number }>>([]);
+  const settingsRef = useRef({
+    minSize: 0.04,
+    maxSize: 0.1,
+    speedBase: 0.0008,
+    speedRange: 0.001,
+    deformForce: 0.09,
+  });
+  const reduceMotionRef = useRef(false);
   const blocksRef = useRef<
     Array<{
       x: number;
@@ -207,6 +213,12 @@ function HeroBackground({
   }, [mouse]);
 
   useEffect(() => {
+    const prefersReduceMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    reduceMotionRef.current = prefersReduceMotion;
+
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -216,7 +228,20 @@ function HeroBackground({
     const gridX = 32;
     const gridY = 18;
 
+    const computeSettings = () => {
+      const small = typeof window !== "undefined" && window.innerWidth < 768;
+      return {
+        minSize: small ? 0.04 : 0.05,
+        maxSize: small ? 0.1 : 0.14,
+        speedBase: small ? 0.0006 : 0.0012,
+        speedRange: small ? 0.0008 : 0.0014,
+        deformForce: small ? 0.09 : 0.12,
+      };
+    };
+    settingsRef.current = computeSettings();
+
     const resize = () => {
+      settingsRef.current = computeSettings();
       canvas.width = canvas.clientWidth * dpr;
       canvas.height = canvas.clientHeight * dpr;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -224,24 +249,30 @@ function HeroBackground({
     };
 
     const initBlocks = () => {
+      const margin = 0.08;
+      const randPos = () => margin + Math.random() * (1 - margin * 2);
       blocksRef.current = capabilities.map((_, capIdx) => ({
-        x: Math.random(),
-        y: Math.random(),
+        x: randPos(),
+        y: randPos(),
         ...(() => {
           const dir = Math.random() * Math.PI * 2;
-          const speed = 0.001 + Math.random() * 0.0012;
+          const speed =
+            settingsRef.current.speedBase + Math.random() * settingsRef.current.speedRange;
           return {
             vx: Math.cos(dir) * speed,
             vy: Math.sin(dir) * speed,
             baseSpeed: speed,
           };
         })(),
-        size: minBlockSize + Math.random() * (maxBlockSize - minBlockSize),
+        size:
+          settingsRef.current.minSize +
+          Math.random() * (settingsRef.current.maxSize - settingsRef.current.minSize),
         angle: Math.random() * Math.PI * 2,
         spin: (Math.random() - 0.5) * 0.004,
         capabilityIdx: capIdx,
       }));
       hoverIndexRef.current = null;
+      labelAnchorsRef.current = blocksRef.current.map(() => ({ x: 0, y: 0, offset: 12 }));
     };
 
     resize();
@@ -259,6 +290,58 @@ function HeroBackground({
       g.addColorStop(1, "rgba(6, 8, 14, 0.95)");
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, width, height);
+
+      const drawLabel = (
+        anchor: { x: number; y: number; offset: number },
+        text: string,
+        alpha: number,
+        clampToView = true,
+      ) => {
+        const paddingX = 10;
+        const paddingY = 6;
+        const lineHeight = 14;
+
+        ctx.save();
+        ctx.font = "600 12px 'Inter', system-ui, -apple-system, sans-serif";
+        const textWidth = ctx.measureText(text).width;
+        const labelWidth = textWidth + paddingX * 2;
+        const labelHeight = lineHeight + paddingY * 2;
+
+        const rawX = anchor.x - labelWidth / 2;
+        const bgX = clampToView ? Math.max(8, Math.min(width - labelWidth - 8, rawX)) : rawX;
+        const rawY = anchor.y + anchor.offset;
+        const bgY = clampToView
+          ? Math.min(height - labelHeight - 8, Math.max(8, rawY))
+          : rawY;
+
+        const drawRoundedRect = (x: number, y: number, w: number, h: number, r: number) => {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.lineTo(x + w - r, y);
+          ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+          ctx.lineTo(x + w, y + h - r);
+          ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+          ctx.lineTo(x + r, y + h);
+          ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+          ctx.lineTo(x, y + r);
+          ctx.quadraticCurveTo(x, y, x + r, y);
+          ctx.closePath();
+        };
+
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "rgba(8, 14, 20, 0.9)";
+        ctx.strokeStyle = "rgba(120, 195, 255, 0.35)";
+        ctx.lineWidth = 1;
+        drawRoundedRect(bgX, bgY, labelWidth, labelHeight, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(245, 250, 255, 0.95)";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, bgX + labelWidth / 2, bgY + labelHeight / 2);
+        ctx.restore();
+      };
 
       // Determine hovered block and animate
       const hoverIdx: number | null = (() => {
@@ -317,7 +400,7 @@ function HeroBackground({
               const dy = gy - b.y;
               const dist = Math.sqrt(dx * dx + dy * dy) + 0.001;
               if (dist < 0.18) {
-                const force = (0.18 - dist) * 0.12;
+                const force = (0.18 - dist) * settingsRef.current.deformForce;
                 deformX += (dx / dist) * force;
                 deformY += (dy / dist) * force;
               }
@@ -364,10 +447,13 @@ function HeroBackground({
       ctx.save();
       ctx.strokeStyle = "rgba(120, 195, 255, 0.18)";
       ctx.lineWidth = 1.3;
+      const rawPulse = 0.9 + 0.18 * Math.sin(ts * 0.0015);
+      const pulse =
+        reduceMotionRef.current ? 1 : Math.max(0.65, Math.min(1, rawPulse));
       for (let i = 0; i < blocksRef.current.length; i++) {
         const a = blocksRef.current[i];
-        const ax = a.x * width;
-        const ay = topOffset + a.y * (height - topOffset);
+        const ax = a.x * width + parallaxRef.current.x;
+        const ay = topOffset + a.y * (height - topOffset) + parallaxRef.current.y;
 
         const neighbors = blocksRef.current
           .map((b, idx) => {
@@ -384,10 +470,10 @@ function HeroBackground({
         neighbors.forEach(({ b, dist }) => {
           const maxDist = 0.45;
           if (dist > maxDist) return;
-          const alpha = Math.max(0, 1 - dist / maxDist) * 0.22;
+          const alpha = Math.max(0, 1 - dist / maxDist) * 0.22 * pulse;
           ctx.strokeStyle = `rgba(120, 195, 255, ${alpha})`;
-          const bx = b.x * width;
-          const by = topOffset + b.y * (height - topOffset);
+          const bx = b.x * width + parallaxRef.current.x;
+          const by = topOffset + b.y * (height - topOffset) + parallaxRef.current.y;
           ctx.beginPath();
           ctx.moveTo(ax, ay);
           ctx.lineTo(bx, by);
@@ -397,9 +483,11 @@ function HeroBackground({
       ctx.restore();
 
       // Draw blocks
-      blocksRef.current.forEach((b) => {
+      blocksRef.current.forEach((b, idx) => {
         ctx.save();
-        ctx.translate(b.x * width, topOffset + b.y * (height - topOffset));
+        const offsetX = parallaxRef.current.x;
+        const offsetY = parallaxRef.current.y;
+        ctx.translate(b.x * width + offsetX, topOffset + b.y * (height - topOffset) + offsetY);
         ctx.rotate(b.angle);
 
         const size = b.size * Math.min(width, height);
@@ -438,12 +526,13 @@ function HeroBackground({
 
         const capIdx = b.capabilityIdx;
         // simple painter's algorithm: sort faces by average Y in pseudo-depth space
+        const faceFill = colorWithAlpha(capIdx, 0.40);
         const faces: Array<{ poly: { x: number; y: number }[]; fill: string; depth: number; name: string }> = [
-          { name: "left", poly: left, fill: colorWithAlpha(capIdx, 0.36), depth: 0 },
-          { name: "right", poly: right, fill: colorWithAlpha(capIdx, 0.32), depth: 0 },
-          { name: "top", poly: topFace, fill: colorWithAlpha(capIdx, 0.28), depth: 0 },
-          { name: "front", poly: frontFace, fill: colorWithAlpha(capIdx, 0.46), depth: 0 },
-          { name: "back", poly: back, fill: "rgba(60, 120, 175, 0.16)", depth: 0 },
+          { name: "left", poly: left, fill: faceFill, depth: 0 },
+          { name: "right", poly: right, fill: faceFill, depth: 0 },
+          { name: "top", poly: topFace, fill: faceFill, depth: 0 },
+          { name: "front", poly: frontFace, fill: faceFill, depth: 0 },
+          { name: "back", poly: back, fill: faceFill, depth: 0 },
         ].map((f) => ({
           ...f,
           depth: f.poly.reduce((acc, p) => acc + p.y, 0) / f.poly.length,
@@ -481,27 +570,43 @@ function HeroBackground({
           ctx.stroke();
         });
 
+        // label anchor based on projected cube bounds
+        const toGlobal = (pt: { x: number; y: number }) => ({
+          x: pt.x * Math.cos(b.angle) - pt.y * Math.sin(b.angle) + b.x * width + parallaxRef.current.x,
+          y: pt.x * Math.sin(b.angle) + pt.y * Math.cos(b.angle) + topOffset + b.y * (height - topOffset) + parallaxRef.current.y,
+        });
+        const frontGlobal = front.map(toGlobal);
+        const backGlobal = back.map(toGlobal);
+        const xs = [...frontGlobal, ...backGlobal].map((p) => p.x);
+        const ys = [...frontGlobal, ...backGlobal].map((p) => p.y);
+        const anchorX = (Math.min(...xs) + Math.max(...xs)) / 2;
+        const anchorY = Math.max(...ys);
+        const labelOffset = Math.max(12, size * 0.25);
+        labelAnchorsRef.current[idx] = { x: anchorX, y: anchorY, offset: labelOffset };
+
         ctx.restore();
       });
+
+      const forceLabels = typeof window !== "undefined" && window.innerWidth < 768;
+      if (forceLabels) {
+        blocksRef.current.forEach((b, idx) => {
+          const anchor =
+            labelAnchorsRef.current[idx] ??
+            { x: b.x * width, y: topOffset + b.y * (height - topOffset), offset: 12 };
+          const text = (capabilities[b.capabilityIdx] || capabilities[0]).name;
+          drawLabel(anchor, text, 0.9, false);
+        });
+      }
 
       if (hoverIndexRef.current != null && labelAlphaRef.current > 0.01) {
         const target = blocksRef.current[hoverIndexRef.current];
         if (target) {
-          const labelX = target.x * width;
-          const labelY =
-            topOffset + target.y * (height - topOffset) - 60;
+          const anchor =
+            labelAnchorsRef.current[hoverIndexRef.current] ??
+            { x: target.x * width, y: topOffset + target.y * (height - topOffset), offset: 12 };
           const alpha = labelAlphaRef.current;
           const text = (capabilities[target.capabilityIdx] || capabilities[0]).name;
-          ctx.save();
-          ctx.font = "600 14px 'Inter', system-ui, -apple-system, sans-serif";
-          ctx.fillStyle = `rgba(173, 216, 255, ${0.9 * alpha})`;
-          ctx.strokeStyle = `rgba(10, 20, 35, ${0.7 * alpha})`;
-          ctx.lineWidth = 3;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.strokeText(text, labelX, labelY);
-          ctx.fillText(text, labelX, labelY);
-          ctx.restore();
+          drawLabel(anchor, text, alpha);
         }
       }
 
@@ -524,7 +629,7 @@ function HeroBackground({
   return (
     <div
       className="pointer-events-none absolute inset-0 -z-10 overflow-hidden will-change-transform"
-      style={{ transform: `translate3d(${parallax.x}px, ${parallax.y}px, 0)` }}
+      style={{ transform: `translate3d(0px, 0px, 0)` }}
     >
       <canvas ref={canvasRef} className="h-full w-full" />
     </div>
