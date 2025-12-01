@@ -52,11 +52,14 @@ export const solutions = [
 ];
 
 function DesktopNav() {
+  const navItemClass =
+    "inline-flex h-9 items-center rounded-full px-3 text-sm font-medium text-slate-100 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent";
+
   return (
     <nav className="hidden flex-1 items-center justify-center lg:flex">
       <NavigationMenu className="flex-1 justify-center">
         <NavigationMenuItem>
-          <NavigationMenuTrigger className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-sm font-medium text-slate-100 transition hover:bg-white/10 hover:text-white">
+          <NavigationMenuTrigger className={cn(navItemClass, "gap-1 px-3 data-[state=open]:bg-white/12")}>
             Solutions
           </NavigationMenuTrigger>
           <NavigationMenuContent className="sm:w-[520px] !border-0 !shadow-none !bg-transparent">
@@ -107,7 +110,7 @@ function DesktopNav() {
             <NavigationMenuLink asChild>
               <Link
                 href={item.href ?? "#"}
-                className="rounded-full px-2.5 py-1.5 text-sm font-medium text-slate-100 transition hover:bg-white/10 hover:text-white"
+                className={navItemClass}
               >
                 {item.label}
               </Link>
@@ -123,18 +126,22 @@ function DesktopActions() {
   return (
     <div className="hidden items-center gap-2 lg:flex">
       <Button
+        asChild
         variant="ghost"
         size="sm"
         className="h-8 px-2.5 text-slate-100 hover:bg-white/10 hover:text-white"
       >
-        Log in
+        <Link href="/auth?mode=login">Log in</Link>
       </Button>
       <Button
+        asChild
         size="sm"
         className="group relative h-8 overflow-hidden rounded-full border border-sky-300/50 bg-sky-500/10 px-3 text-sky-50 shadow-md shadow-sky-500/10 transition-colors duration-200 hover:bg-gradient-to-r hover:from-sky-400 hover:to-blue-500 hover:text-slate-950"
       >
-        <span className="text-xs font-semibold sm:text-sm">Sign up</span>
-        <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+        <Link href="/auth?mode=signup" className="flex items-center gap-1">
+          <span className="text-xs font-semibold sm:text-sm">Sign up</span>
+          <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+        </Link>
       </Button>
     </div>
   );
@@ -200,16 +207,22 @@ function MobileDrawer({ open, shown, mobileLinks, expandedSection, onToggleSecti
       >
         <div className="mb-5 mt-3 flex items-center justify-between gap-4 px-5">
           <Button
+            asChild
             variant="ghost"
             className="h-10 max-w-[240px] flex-1 basis-0 rounded-full border border-white/12 bg-white/5 text-slate-100 hover:border-white/25 hover:bg-white/10"
           >
-            Log in
+            <Link href="/auth?mode=login" onClick={onClose}>
+              Log in
+            </Link>
           </Button>
           <Button
+            asChild
             className="group h-10 max-w-[240px] flex-1 basis-0 rounded-full border border-sky-300/50 bg-gradient-to-r from-sky-400/80 to-cyan-500/85 text-slate-950 shadow-lg shadow-sky-500/20 transition hover:from-sky-300 hover:to-cyan-400"
           >
-            <span className="flex-1 text-sm font-semibold">Start building</span>
-            <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+            <Link href="/auth?mode=signup" onClick={onClose} className="flex flex-1 items-center justify-center gap-2">
+              <span className="flex-1 text-sm font-semibold">Start building</span>
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
           </Button>
         </div>
 
