@@ -86,7 +86,7 @@ export function HeroSection() {
 
   return (
     <section
-      className="relative isolate min-h-screen overflow-hidden pb-32 pt-16"
+      className="relative isolate min-h-screen overflow-hidden pb-32 pt-16 sm:pt-18 md:pt-20"
       onPointerDown={(e) => {
         setIsDragging(true);
         updatePointerRef(e);
@@ -112,7 +112,7 @@ export function HeroSection() {
       </div>
 
       <div
-        className="relative z-10 mx-auto mt-12 flex max-w-6xl flex-col items-center gap-10 px-4 text-center will-change-transform"
+        className="relative z-10 mx-auto mt-14 sm:mt-18 md:mt-22 flex max-w-6xl flex-col items-center gap-10 px-4 text-center will-change-transform"
         style={{
           transform: `translate3d(${parallax.x * 0.35}px, ${parallax.y * 0.35}px, 0)`,
         }}
