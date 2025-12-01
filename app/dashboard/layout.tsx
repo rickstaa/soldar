@@ -53,21 +53,23 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [checkedAuth, setCheckedAuth] = useState(false);
+  const [authState, setAuthState] = useState<"checking" | "authed" | "redirecting">("checking");
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   useEffect(() => {
     const auth = getFirebaseAuth();
     if (!auth) {
+      setAuthState("redirecting");
       router.replace("/auth?mode=login");
       return;
     }
     const unsub = onAuthStateChanged(auth, (user) => {
       if (!user) {
+        setAuthState("redirecting");
         router.replace("/auth?mode=login");
       } else {
-        setCheckedAuth(true);
+        setAuthState("authed");
       }
     });
     return () => unsub();
@@ -79,33 +81,43 @@ export default function DashboardLayout({
 
   const sidebarContent = useMemo(
     () => (
-      <div className="flex h-full flex-col gap-10 p-3 pt-8">
-        <div className={cn("flex items-center pr-3", isCollapsed ? "justify-center" : "justify-start")}>
-          {!isCollapsed && (
-            <Link
-              href="/"
-              className="group flex items-center gap-3 rounded-xl px-1 py-1 transition hover:text-white"
-              aria-label="Back to main site"
-            >
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-white shadow-inner shadow-black/20 transition duration-200 group-hover:scale-105">
-                <Image
-                  src="/cube.png"
-                  alt="Soldar"
-                  width={22}
-                  height={22}
-                  priority
-                  className="transition-transform duration-200 group-hover:scale-110"
-                />
-              </div>
-              <div className="leading-tight">
-                <p className="text-xs uppercase tracking-[0.18em] text-slate-400">Soldar</p>
-                <p className="text-sm font-semibold text-white">Dashboard</p>
-              </div>
-            </Link>
+      <div
+        className={cn(
+          "flex h-full flex-col py-3",
+          isCollapsed ? "gap-5 px-2 pt-2" : "gap-9 px-3 pt-8",
+        )}
+      >
+        <div
+          className={cn(
+            "relative flex items-center pr-3 overflow-hidden mb-2",
+            isCollapsed ? "min-h-[38px] justify-center" : "min-h-[50px] justify-start",
           )}
+        >
+          <Link
+            href="/"
+            className="group flex items-center gap-3 rounded-xl px-1 py-1 transition hover:text-white"
+            aria-label="Back to main site"
+            aria-hidden={isCollapsed}
+            style={isCollapsed ? { opacity: 0, pointerEvents: "none" } : undefined}
+          >
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-white shadow-inner shadow-black/20 transition duration-200 group-hover:scale-105">
+              <Image
+                src="/cube.png"
+                alt="Soldar"
+                width={22}
+                height={22}
+                priority
+                className="transition-transform duration-200 group-hover:scale-110"
+              />
+            </div>
+            <div className="leading-tight">
+              <p className="text-xs uppercase tracking-[0.18em] text-slate-400">Soldar</p>
+              <p className="text-sm font-semibold text-white">Dashboard</p>
+            </div>
+          </Link>
         </div>
 
-        <nav className="space-y-3">
+        <nav className={cn(isCollapsed ? "space-y-6" : "space-y-4")}>
           {navSections.map((section) => (
             <div key={section.title} className="space-y-2">
               {!isCollapsed && (
@@ -141,45 +153,54 @@ export default function DashboardLayout({
           ))}
         </nav>
 
-        <div
-          className={cn(
-            "mt-auto rounded-2xl border border-white/10 bg-white/5 shadow-[0_18px_60px_-50px_rgba(0,0,0,0.9)] transition-all",
-            isCollapsed ? "p-3" : "p-4",
-          )}
-        >
-          <div className="flex items-center gap-3">
-            <BookOpen className="h-5 w-5 text-sky-300" />
-            {!isCollapsed && (
+        {isCollapsed ? (
+          <Link
+            href="/docs"
+            className="group mt-auto inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/12 bg-white/5 text-sky-200 transition-all duration-200 hover:-translate-y-[1px] hover:border-white/30 hover:bg-white/10 hover:text-white hover:shadow-[0_14px_40px_-30px_rgba(56,189,248,0.4)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+            aria-label="Open docs"
+          >
+            <BookOpen className="h-5 w-5" />
+          </Link>
+        ) : (
+          <div
+            className="mt-auto rounded-2xl border border-white/10 bg-white/5 p-4 shadow-[0_18px_60px_-50px_rgba(0,0,0,0.9)] transition-all mr-1"
+          >
+            <div className="flex items-center gap-3">
+              <BookOpen className="h-5 w-5 text-sky-300" />
               <div>
                 <p className="text-sm font-semibold text-white">Docs & guides</p>
                 <p className="text-xs text-slate-300">See how to deploy realtime media flows in minutes.</p>
               </div>
-            )}
-          </div>
-          {!isCollapsed && (
+            </div>
             <Button
               asChild
               variant="secondary"
-              className="mt-3 w-full justify-center rounded-lg border border-white/8 bg-white/5 px-3 py-2 text-sm text-white hover:bg-white/10"
+              className="mt-3 w-full justify-center rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white transition-all duration-200 hover:-translate-y-[2px] hover:border-white/25 hover:bg-white/15 hover:text-white hover:shadow-[0_16px_50px_-32px_rgba(56,189,248,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 active:translate-y-[1px]"
             >
               <Link href="/docs">Open docs</Link>
             </Button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     ),
     [isCollapsed, pathname],
   );
 
-  if (!checkedAuth) {
+  if (authState !== "authed") {
     return (
       <div className="relative flex min-h-screen items-center justify-center bg-gradient-to-b from-[#070c16] via-[#050811] to-[#03050a]">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(56,189,248,0.08),transparent_35%),radial-gradient(circle_at_80%_10%,rgba(59,130,246,0.08),transparent_30%),radial-gradient(circle_at_50%_70%,rgba(14,165,233,0.08),transparent_35%)]" />
         <div className="relative flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-white">
           <Loader2 className="h-4 w-4 animate-spin text-sky-300" />
           <div>
-            <p className="text-sm font-semibold">Loading your dashboard</p>
-            <p className="text-xs text-slate-300">Verifying your session and fetching workspace data.</p>
+            <p className="text-sm font-semibold">
+              {authState === "redirecting" ? "Redirecting to sign in" : "Loading your dashboard"}
+            </p>
+            <p className="text-xs text-slate-300">
+              {authState === "redirecting"
+                ? "Checking your session and sending you to sign in."
+                : "Verifying your session and fetching workspace data."}
+            </p>
           </div>
         </div>
       </div>
@@ -220,13 +241,13 @@ export default function DashboardLayout({
             <button
               type="button"
               onClick={() => setIsCollapsed((prev) => !prev)}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/5/20 text-slate-100 shadow-[0_10px_30px_-26px_rgba(0,0,0,0.9)] backdrop-blur-sm transition hover:border-white/30 hover:bg-white/10 hover:text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-100 shadow-[0_10px_30px_-26px_rgba(0,0,0,0.9)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-[1px] hover:border-white/30 hover:bg-white/10 hover:text-white hover:shadow-[0_16px_40px_-32px_rgba(56,189,248,0.5)] active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
               aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
               {isCollapsed ? <ChevronsRight className="h-4 w-4" /> : <ChevronsLeft className="h-4 w-4" />}
             </button>
           </div>
-          <div className="h-full overflow-y-auto">{sidebarContent}</div>
+          <div className="h-full overflow-y-auto px-0.5">{sidebarContent}</div>
         </aside>
 
         <div className="flex flex-1 flex-col">

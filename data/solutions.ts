@@ -1,0 +1,101 @@
+import { image } from "framer-motion/client";
+
+export type SolutionEntry = {
+  id: string;
+  title: string;
+  description: string;
+  endpoint: string;
+  type: "audio-to-text" | "video-to-text" | "audio-to-audio" | "video-to-audio" | "video-to-video" | "text-to-image" | "other";
+  tags?: string[];
+  image?: string; // Can be a local /public path or full URL
+  navFeatured?: boolean;
+  heroFeatured?: boolean;
+  listed?: boolean;
+  navOrder?: number;
+};
+
+export const solutionsRegistry: SolutionEntry[] = [
+  {
+    id: "transcription",
+    title: "Live transcription",
+    description: "Low-latency speech-to-text with diarization and language detection.",
+    endpoint: "/api/solutions/transcription",
+    type: "audio-to-text",
+    tags: ["realtime", "low-latency"],
+    navFeatured: false,
+    heroFeatured: true,
+    listed: true,
+    image: "https://t4.ftcdn.net/jpg/03/27/36/95/360_F_327369570_CAxxxHHLvjk6IJ3wGi1kuW6WTtqjaMpc.jpg",
+  },
+  {
+    id: "video-understanding",
+    title: "Video understanding",
+    description: "Embeddings, shot detection, and content tags for live video.",
+    endpoint: "/api/solutions/video-understanding",
+    type: "video-to-text",
+    tags: ["embeddings", "shots"],
+    navFeatured: true,
+    navOrder: 3,
+    heroFeatured: true,
+    listed: true,
+    image: "https://i0.wp.com/neptune.ai/wp-content/uploads/2022/08/sample-image-with-main-objects-detected-using-YOLO-v11-model.png?resize=800%2C539&ssl=1"
+  },
+  {
+    id: "audio-enhancement",
+    title: "Audio enhancement",
+    description: "Noise suppression and gain control for real-time streams.",
+    endpoint: "/api/solutions/audio-enhancement",
+    type: "audio-to-audio",
+    tags: ["denoise", "gain"],
+    navFeatured: false,
+    listed: true,
+    image: "https://cdn.pixabay.com/video/2020/04/25/37169-412292855_tiny.jpg",
+  },
+  {
+    id: "transcoding",
+    title: "Transcoding",
+    description: "Multi-format, streaming-ready outputs at scale.",
+    endpoint: "/api/solutions/transcoding",
+    type: "video-to-video",
+    tags: ["multi-format", "streaming"],
+    navFeatured: true,
+    navOrder: 1,
+    listed: false,
+    image: "https://cdn.pixabay.com/video/2017/11/12/12902-242487547_tiny.jpg",
+  },
+  {
+    id: "audio-understanding",
+    title: "Audio understanding",
+    description: "Embeddings, event detection, and semantic tags.",
+    endpoint: "/api/solutions/audio-understanding",
+    type: "audio-to-text",
+    tags: ["embeddings", "events"],
+    navFeatured: true,
+    navOrder: 4,
+    listed: false,
+    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSxaXlSFFho9f9zgu9NgpVr4DQiHi_V5jkYvw&s"
+  },
+  {
+    id: "video-augmentation",
+    title: "Video augmentation",
+    description: "Filters, overlays, and generative effects.",
+    endpoint: "/api/solutions/video-augmentation",
+    type: "video-to-video",
+    tags: ["filters", "effects"],
+    navFeatured: true,
+    navOrder: 5,
+    listed: false,
+    image: "https://clips.t3.storage.dev/assets/1763493977479-6ccffce6.png",
+  },
+];
+
+export const navSolutions = solutionsRegistry
+  .filter((item) => item.navFeatured)
+  .sort((a, b) => {
+    if (a.navOrder != null && b.navOrder != null) return a.navOrder - b.navOrder;
+    if (a.navOrder != null) return -1;
+    if (b.navOrder != null) return 1;
+    return a.title.localeCompare(b.title);
+  });
+export const heroSolutions = solutionsRegistry.filter((item) => item.heroFeatured);
+export const listedSolutions = solutionsRegistry.filter((item) => item.listed);

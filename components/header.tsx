@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
 import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { navSolutions } from "@/data/solutions";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -21,34 +22,6 @@ const navLinks = [
   { label: "Customers", href: "#" },
   { label: "Blog", href: "#" },
   { label: "Docs", href: "#" },
-];
-
-export const solutions = [
-  {
-    title: "Transcoding",
-    description: "Multi-format, streaming-ready outputs at scale.",
-    href: "#",
-  },
-  {
-    title: "Audio transcription",
-    description: "Low-latency speech-to-text with diarization support.",
-    href: "#",
-  },
-  {
-    title: "Video understanding",
-    description: "Embeddings, shot detection, and content classification.",
-    href: "#",
-  },
-  {
-    title: "Audio understanding",
-    description: "Embeddings, event detection, and semantic tags.",
-    href: "#",
-  },
-  {
-    title: "Video augmentation",
-    description: "Filters, overlays, and generative effects.",
-    href: "#",
-  },
 ];
 
 function DesktopNav() {
@@ -66,10 +39,10 @@ function DesktopNav() {
             <div className="overflow-hidden rounded-2xl bg-[#1f242b] p-3 shadow-[0_25px_70px_-45px_rgba(0,0,0,0.8)]">
               <div className="rounded-xl bg-[#151922] px-2.5 py-2.5">
                 <div className="grid gap-x-1 gap-y-1 sm:grid-cols-2">
-                  {solutions.map((solution) => (
+                  {navSolutions.map((solution) => (
                     <NavigationMenuLink asChild key={solution.title}>
                       <Link
-                        href={solution.href}
+                        href={solution.endpoint ?? "#"}
                         className="group flex items-start gap-2 rounded-lg px-1.5 py-1.5 text-left transition hover:bg-white/8"
                       >
                         <span className="space-y-1">
@@ -376,10 +349,10 @@ export function HeaderBar() {
 
   type MobileLink =
     | { label: string; href: string }
-    | { label: string; children: typeof solutions };
+    | { label: string; children: typeof navSolutions };
 
   const mobileLinks: MobileLink[] = [
-    { label: "Solutions", children: solutions },
+    { label: "Solutions", children: navSolutions },
     ...navLinks,
   ];
 
