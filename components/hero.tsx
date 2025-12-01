@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { HeaderBar } from "@/components/header";
 
-const GRID_TOP_OFFSET = 52;
+const GRID_TOP_OFFSET = 46; // header center alignment across breakpoints
 type Vec2 = { x: number; y: number };
 
 export function HeroSection() {
@@ -86,7 +86,7 @@ export function HeroSection() {
 
   return (
     <section
-      className="relative isolate min-h-screen overflow-hidden pb-32 pt-4 sm:pt-6"
+      className="relative isolate min-h-screen overflow-hidden pb-32 pt-16"
       onPointerDown={(e) => {
         setIsDragging(true);
         updatePointerRef(e);
@@ -101,29 +101,32 @@ export function HeroSection() {
       onPointerUp={handlePointerUp}
       onPointerLeave={handlePointerUp}
     >
-      <HeroBackground parallax={parallax} mouse={mouse} pointerRef={pointerRef} />
+      <HeroBackground
+        parallax={parallax}
+        mouse={mouse}
+        pointerRef={pointerRef}
+      />
 
       <div className="relative z-20">
         <HeaderBar />
       </div>
 
       <div
-        className="relative z-10 mx-auto mt-14 flex max-w-6xl flex-col items-center gap-10 px-4 text-center sm:mt-20 will-change-transform"
+        className="relative z-10 mx-auto mt-12 flex max-w-6xl flex-col items-center gap-10 px-4 text-center will-change-transform"
         style={{
           transform: `translate3d(${parallax.x * 0.35}px, ${parallax.y * 0.35}px, 0)`,
         }}
       >
         <div className="space-y-4 sm:space-y-5">
           <h1 className="text-[44px] font-semibold leading-tight text-white sm:text-[52px] md:text-[64px] lg:text-[68px]">
-            <span className="block">AI infrastructure built</span>
+          <span className="block">Composable AI blocks</span>
             <span className="block text-sky-100">
               for{" "}
               <span className="font-bold text-sky-300">real-time media</span>
             </span>
           </h1>
           <p className="mx-auto max-w-3xl text-lg text-slate-300 sm:text-xl">
-            Real-time, ready-to-use and extensible media building blocks—deployable on a resilient,
-            decentralized auto-scaling network.
+            Solder ready-to-use video and audio blocks into real-time applications that auto-scale on a resilient decentralized network.
           </p>
         </div>
 
@@ -212,7 +215,6 @@ function HeroBackground({
     const dpr = window.devicePixelRatio || 1;
     const gridX = 32;
     const gridY = 18;
-    const topOffset = GRID_TOP_OFFSET;
 
     const resize = () => {
       canvas.width = canvas.clientWidth * dpr;
@@ -248,6 +250,7 @@ function HeroBackground({
 
     const draw = (ts: number) => {
       const { width, height } = canvas;
+      const topOffset = GRID_TOP_OFFSET;
       ctx.clearRect(0, 0, width, height);
 
       // base gradient wash
