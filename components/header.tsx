@@ -24,6 +24,10 @@ const navLinks = [
   { label: "Docs", href: "#" },
 ];
 
+type MobileLink =
+  | { label: string; href: string }
+  | { label: string; children: typeof navSolutions };
+
 function DesktopNav() {
   const navItemClass =
     "inline-flex h-9 items-center rounded-full px-3 text-sm font-medium text-slate-100 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent";
@@ -123,7 +127,7 @@ function DesktopActions() {
 type MobileDrawerProps = {
   open: boolean;
   shown: boolean;
-  mobileLinks: Array<{ label: string; href?: string; children?: typeof solutions }>;
+  mobileLinks: MobileLink[];
   expandedSection: string | null;
   onToggleSection: (label: string) => void;
   onClose: () => void;
@@ -231,10 +235,10 @@ function MobileDrawer({ open, shown, mobileLinks, expandedSection, onToggleSecti
                           isOpen ? "pointer-events-auto" : "pointer-events-none",
                         )}
                       >
-                        {item.children && item.children.map((child) => (
+                        {item.children.map((child) => (
                           <Link
                             key={child.title}
-                            href={child.href}
+                            href={child.endpoint ?? "#"}
                             className="block rounded-lg px-2 py-2 text-sm font-semibold text-slate-400 transition hover:bg-white/5 hover:text-white"
                             onClick={onClose}
                           >
@@ -346,10 +350,6 @@ export function HeaderBar() {
       if (drawerHideTimer.current) window.clearTimeout(drawerHideTimer.current);
     };
   }, []);
-
-  type MobileLink =
-    | { label: string; href: string }
-    | { label: string; children: typeof navSolutions };
 
   const mobileLinks: MobileLink[] = [
     { label: "Solutions", children: navSolutions },
