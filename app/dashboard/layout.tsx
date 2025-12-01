@@ -1,20 +1,49 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { Settings, BarChart3, Blocks, Workflow, CreditCard } from "lucide-react";
+import {
+  Settings,
+  BarChart3,
+  Blocks,
+  Workflow,
+  CreditCard,
+  LayoutDashboard,
+  ChevronsLeft,
+  ChevronsRight,
+  Menu,
+  Loader2,
+  BookOpen,
+} from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { onAuthStateChanged } from "firebase/auth";
 
 import "@/app/globals.css";
+import { Button } from "@/components/ui/button";
 import { getFirebaseAuth } from "@/lib/firebase";
+import { cn } from "@/lib/utils";
 
-const nav = [
-  { title: "Builder", href: "/dashboard", icon: Workflow },
-  { title: "Solutions", href: "/dashboard/solutions", icon: Blocks },
-  { title: "Monitoring", href: "/dashboard/monitoring", icon: BarChart3 },
-  { title: "Billing", href: "/dashboard/billing", icon: CreditCard },
-  { title: "Settings", href: "/dashboard/settings", icon: Settings },
+const navSections = [
+  {
+    title: "Workspace",
+    items: [
+      { title: "Overview", href: "/dashboard", icon: LayoutDashboard },
+      { title: "Solutions", href: "/dashboard/solutions", icon: Blocks },
+      { title: "Builder", href: "/dashboard/builder", icon: Workflow },
+    ],
+  },
+  {
+    title: "Operations",
+    items: [
+      { title: "Monitoring", href: "/dashboard/monitoring", icon: BarChart3 },
+      { title: "Billing", href: "/dashboard/billing", icon: CreditCard },
+    ],
+  },
+  {
+    title: "Management",
+    items: [{ title: "Settings", href: "/dashboard/settings", icon: Settings }],
+  },
 ];
 
 export default function DashboardLayout({
@@ -25,6 +54,8 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const router = useRouter();
   const [checkedAuth, setCheckedAuth] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   useEffect(() => {
     const auth = getFirebaseAuth();
@@ -42,40 +73,181 @@ export default function DashboardLayout({
     return () => unsub();
   }, [router]);
 
-  if (!checkedAuth) {
-    return <div className="min-h-screen bg-gradient-to-b from-[#070c16] via-[#050811] to-[#03050a]" />;
-  }
-  return (
-    <div className="min-h-screen bg-gradient-to-b from-[#070c16] via-[#050811] to-[#03050a] text-white">
-      <div className="mx-auto flex max-w-6xl gap-6 px-4 py-8 sm:px-6 lg:px-8">
-        <aside className="hidden w-56 shrink-0 rounded-2xl border border-white/8 bg-white/5 p-4 shadow-[0_20px_60px_-45px_rgba(0,0,0,0.8)] lg:block">
-          <div className="mb-6 space-y-1">
-            <p className="text-sm text-slate-300">Soldar dashboard</p>
-            <p className="text-lg font-semibold text-white">Realtime AI</p>
+  useEffect(() => {
+    setIsMobileOpen(false);
+  }, [pathname]);
+
+  const sidebarContent = useMemo(
+    () => (
+      <div className="flex h-full flex-col gap-10 p-3 pt-8">
+        <div className={cn("flex items-center pr-3", isCollapsed ? "justify-center" : "justify-start")}>
+          {!isCollapsed && (
+            <Link
+              href="/"
+              className="group flex items-center gap-3 rounded-xl px-1 py-1 transition hover:text-white"
+              aria-label="Back to main site"
+            >
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-white shadow-inner shadow-black/20 transition duration-200 group-hover:scale-105">
+                <Image
+                  src="/cube.png"
+                  alt="Soldar"
+                  width={22}
+                  height={22}
+                  priority
+                  className="transition-transform duration-200 group-hover:scale-110"
+                />
+              </div>
+              <div className="leading-tight">
+                <p className="text-xs uppercase tracking-[0.18em] text-slate-400">Soldar</p>
+                <p className="text-sm font-semibold text-white">Dashboard</p>
+              </div>
+            </Link>
+          )}
+        </div>
+
+        <nav className="space-y-3">
+          {navSections.map((section) => (
+            <div key={section.title} className="space-y-2">
+              {!isCollapsed && (
+                <p className="px-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                  {section.title}
+                </p>
+              )}
+              <div className="space-y-1">
+                {section.items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = pathname === item.href;
+                  return (
+                    <Link
+                      key={item.title}
+                      href={item.href}
+                      className={cn(
+                        "group flex items-center gap-3 rounded-xl px-2.5 py-1.5 text-sm font-medium transition",
+                        isActive
+                          ? "border border-white/10 bg-white/10 text-white shadow-[0_10px_30px_-25px_rgba(0,0,0,0.9)]"
+                          : "text-slate-300 hover:bg-white/5 hover:text-white",
+                        isCollapsed ? "justify-center" : "justify-start",
+                      )}
+                      aria-current={isActive ? "page" : undefined}
+                      aria-label={isCollapsed ? item.title : undefined}
+                    >
+                      <Icon className={cn("h-[19px] w-[19px]", isActive ? "text-sky-300" : "text-slate-300")} />
+                      {!isCollapsed && <span className="truncate">{item.title}</span>}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </nav>
+
+        <div
+          className={cn(
+            "mt-auto rounded-2xl border border-white/10 bg-white/5 shadow-[0_18px_60px_-50px_rgba(0,0,0,0.9)] transition-all",
+            isCollapsed ? "p-3" : "p-4",
+          )}
+        >
+          <div className="flex items-center gap-3">
+            <BookOpen className="h-5 w-5 text-sky-300" />
+            {!isCollapsed && (
+              <div>
+                <p className="text-sm font-semibold text-white">Docs & guides</p>
+                <p className="text-xs text-slate-300">See how to deploy realtime media flows in minutes.</p>
+              </div>
+            )}
           </div>
-          <nav className="space-y-1">
-            {nav.map((item) => {
-              const Icon = item.icon;
-              const isActive = pathname === item.href;
-              return (
-                <Link
-                  key={item.title}
-                  href={item.href}
-                  className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm transition hover:bg-white/10 ${
-                    isActive ? "bg-white/10 text-white" : "text-slate-300"
-                  }`}
-                  aria-current={isActive ? "page" : undefined}
-                >
-                  <Icon className="h-4 w-4" />
-                  {item.title}
-                </Link>
-              );
-            })}
-          </nav>
+          {!isCollapsed && (
+            <Button
+              asChild
+              variant="secondary"
+              className="mt-3 w-full justify-center rounded-lg border border-white/8 bg-white/5 px-3 py-2 text-sm text-white hover:bg-white/10"
+            >
+              <Link href="/docs">Open docs</Link>
+            </Button>
+          )}
+        </div>
+      </div>
+    ),
+    [isCollapsed, pathname],
+  );
+
+  if (!checkedAuth) {
+    return (
+      <div className="relative flex min-h-screen items-center justify-center bg-gradient-to-b from-[#070c16] via-[#050811] to-[#03050a]">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(56,189,248,0.08),transparent_35%),radial-gradient(circle_at_80%_10%,rgba(59,130,246,0.08),transparent_30%),radial-gradient(circle_at_50%_70%,rgba(14,165,233,0.08),transparent_35%)]" />
+        <div className="relative flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-white">
+          <Loader2 className="h-4 w-4 animate-spin text-sky-300" />
+          <div>
+            <p className="text-sm font-semibold">Loading your dashboard</p>
+            <p className="text-xs text-slate-300">Verifying your session and fetching workspace data.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative min-h-screen bg-gradient-to-b from-[#070c16] via-[#050811] to-[#03050a] text-white">
+      <div className="pointer-events-none absolute inset-0 opacity-[0.85]">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(56,189,248,0.08),transparent_35%),radial-gradient(circle_at_80%_10%,rgba(59,130,246,0.08),transparent_30%),radial-gradient(circle_at_50%_70%,rgba(14,165,233,0.08),transparent_35%)]" />
+      </div>
+      <div className="relative z-10 flex min-h-screen">
+        {/* Mobile sidebar */}
+        <div
+          className={cn(
+            "fixed inset-0 z-30 bg-black/50 backdrop-blur-sm transition-opacity lg:hidden",
+            isMobileOpen ? "opacity-100" : "pointer-events-none opacity-0",
+          )}
+          onClick={() => setIsMobileOpen(false)}
+        />
+        <aside
+          className={cn(
+            "fixed inset-y-0 left-0 z-40 w-72 border-r border-white/10 bg-[#0a0f18]/95 shadow-[0_25px_80px_-50px_rgba(0,0,0,0.9)] transition-transform lg:hidden",
+            isMobileOpen ? "translate-x-0" : "-translate-x-full",
+          )}
+        >
+          {sidebarContent}
         </aside>
-        <main className="flex-1 space-y-6">
-          {children}
-        </main>
+
+        {/* Desktop sidebar */}
+        <aside
+          className={cn(
+            "relative hidden border-r border-white/10 bg-[#0a0f18]/80 shadow-[0_25px_80px_-50px_rgba(0,0,0,0.9)] transition-[width] duration-300 lg:block",
+            isCollapsed ? "w-[4rem]" : "w-72",
+          )}
+        >
+          <div className="absolute right-0 top-5 z-20 translate-x-1/2">
+            <button
+              type="button"
+              onClick={() => setIsCollapsed((prev) => !prev)}
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/5/20 text-slate-100 shadow-[0_10px_30px_-26px_rgba(0,0,0,0.9)] backdrop-blur-sm transition hover:border-white/30 hover:bg-white/10 hover:text-white"
+              aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            >
+              {isCollapsed ? <ChevronsRight className="h-4 w-4" /> : <ChevronsLeft className="h-4 w-4" />}
+            </button>
+          </div>
+          <div className="h-full overflow-y-auto">{sidebarContent}</div>
+        </aside>
+
+        <div className="flex flex-1 flex-col">
+          <div className="flex items-center justify-between border-b border-white/5 px-4 py-4 lg:hidden">
+            <button
+              type="button"
+              onClick={() => setIsMobileOpen(true)}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white shadow-[0_10px_30px_-25px_rgba(0,0,0,0.8)]"
+              aria-label="Open navigation"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="text-right">
+              <p className="text-xs uppercase tracking-[0.22em] text-slate-400">Soldar</p>
+              <p className="text-sm font-semibold text-white">Realtime AI</p>
+            </div>
+          </div>
+          <main className="flex-1 px-4 py-8 sm:px-6 lg:px-10">
+            <div className="mx-auto w-full max-w-6xl space-y-6">{children}</div>
+          </main>
+        </div>
       </div>
     </div>
   );

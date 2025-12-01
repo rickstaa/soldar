@@ -26,10 +26,12 @@ export default function SolutionsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold text-white">Solutions</h1>
-          <p className="text-sm text-slate-300">Ready-to-use blocks you can call directly or send to the builder.</p>
+          <p className="text-sm text-slate-300">
+            Ready-to-use endpoints you can call directly or combine into multi-step flows in the builder.
+          </p>
         </div>
         <Button variant="secondary" className="border border-white/10 bg-white/5 text-white hover:bg-white/10">
-          <Share className="mr-2 h-4 w-4" /> Use in builder
+          <Share className="mr-2 h-4 w-4" /> Build with these
         </Button>
       </div>
 

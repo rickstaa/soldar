@@ -4,8 +4,8 @@ import Link from "next/link";
 import { ArrowRight, Plug2, Workflow, Zap } from "lucide-react";
 
 const quickLinks = [
-  { title: "New workflow", href: "/dashboard/builder", icon: Workflow },
   { title: "Browse solutions", href: "/dashboard/solutions", icon: Plug2 },
+  { title: "New workflow", href: "/dashboard/builder", icon: Workflow },
   { title: "Usage & monitoring", href: "/dashboard/monitoring", icon: Zap },
 ];
 
