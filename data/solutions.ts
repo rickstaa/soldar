@@ -98,7 +98,7 @@ export const solutionsRegistry: SolutionEntry[] = [
     id: "llm-sidecar",
     title: "LLM synthesis & prompts",
     description: "Batch summarization, prompting, and task orchestration for augmenting real-time outputs.",
-    endpoint: "/api/solutions/llm-sidecar",
+    endpoint: "/api/solutions/llm",
     type: "other",
     group: "sidecar",
     tags: ["llm", "batch", "summaries"],

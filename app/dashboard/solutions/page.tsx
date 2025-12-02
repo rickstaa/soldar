@@ -125,7 +125,7 @@ export default function SolutionsPage() {
   };
 
   return (
-    <div className="space-y-0">
+    <div className="flex min-h-full flex-col">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold text-white">Solutions</h1>
@@ -142,7 +142,7 @@ export default function SolutionsPage() {
         </Button>
       </div>
 
-      <div className="mt-4 mb-4 space-y-2 px-1">
+      <div className="mt-3 mb-2 space-y-2 px-1">
         <div className="relative">
           {query && (
             <div
@@ -186,105 +186,102 @@ export default function SolutionsPage() {
         </div>
       </div>
 
-      <div className="flex flex-col min-h-[70vh]">
+      <div className="mt-2 flex flex-1 flex-col">
         <div className="flex-1">
-          <div className="grid auto-rows-[1fr] content-start items-stretch gap-x-6 gap-y-6 md:grid-cols-3">
-          {paginatedSolutions.map((solution) => (
-            <Card
-              key={solution.id}
-              className="flex h-full min-h-[240px] flex-col overflow-hidden border border-white/10 bg-[#0d111a] text-white shadow-[0_25px_70px_-45px_rgba(0,0,0,0.8)] transition-all duration-200 hover:scale-[1.02] hover:bg-white/5"
-            >
-              <div className="flex h-full flex-col space-y-2.5">
-                {solution.image && (
-                  <div className="relative overflow-hidden">
-                    <div
-                      className="h-28 w-full"
-                      style={{
-                        backgroundImage: `url(${solution.image})`,
-                        backgroundSize: "cover",
-                        backgroundPosition: "center",
-                      }}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#0d111a]/35 to-[#0d111a]" />
-                    <div className="absolute bottom-2 left-3 flex flex-wrap gap-2">
-                      <Badge variant="category" className="backdrop-blur">
-                        {solution.type.replace(/-/g, " ")}
-                      </Badge>
-                      {solution.group === "partner" ? (
-                        <Badge
-                          variant="value"
-                          className="backdrop-blur bg-amber-400/20 text-amber-100 border-amber-300/40"
-                        >
-                          partner
+          <div className="grid content-start items-start gap-x-6 gap-y-5 min-h-[260px] sm:min-h-[320px] lg:min-h-[610px] md:grid-cols-3">
+            {paginatedSolutions.map((solution) => (
+              <Card
+                key={solution.id}
+                className="flex h-full min-h-[220px] flex-col overflow-hidden border border-white/10 bg-[#0d111a] text-white shadow-[0_25px_70px_-45px_rgba(0,0,0,0.8)] transition-all duration-200 hover:scale-[1.02] hover:bg-white/5"
+              >
+                <div className="flex h-full flex-col space-y-2">
+                  {solution.image && (
+                    <div className="relative overflow-hidden">
+                      <div
+                        className="h-24 w-full"
+                        style={{
+                          backgroundImage: `url(${solution.image})`,
+                          backgroundSize: "cover",
+                          backgroundPosition: "center",
+                        }}
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#0d111a]/35 to-[#0d111a]" />
+                      <div className="absolute bottom-2 left-3 flex flex-wrap gap-2">
+                        <Badge variant="category" className="backdrop-blur">
+                          {solution.type.replace(/-/g, " ")}
                         </Badge>
-                      ) : (
-                        <Badge
-                          variant="category"
-                          className="backdrop-blur"
-                        >
-                          {solution.group}
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                <div
-                  className={cn(
-                    "flex flex-1 flex-col gap-2 px-4 pb-4",
-                    solution.image ? "pt-2.5" : "pt-3"
-                  )}
-                >
-                  {!solution.image && (
-                    <div className="flex flex-wrap gap-2">
-                      <Badge variant="category">
-                        {solution.type.replace(/-/g, " ")}
-                      </Badge>
-                      {solution.group === "partner" ? (
-                        <Badge
-                          variant="value"
-                          className="bg-amber-400/20 text-amber-100 border-amber-300/40"
-                        >
-                          partner
-                        </Badge>
-                      ) : (
-                        <Badge variant="category">{solution.group}</Badge>
-                      )}
+                        {solution.group === "partner" ? (
+                          <Badge
+                            variant="value"
+                            className="backdrop-blur bg-amber-400/20 text-amber-100 border-amber-300/40"
+                          >
+                            partner
+                          </Badge>
+                        ) : (
+                          <Badge variant="category" className="backdrop-blur">
+                            {solution.group}
+                          </Badge>
+                        )}
+                      </div>
                     </div>
                   )}
 
-                  <CardTitle className="text-base">{solution.title}</CardTitle>
-
-                  <p className="text-sm leading-snug text-slate-200 line-clamp-2 min-h-[38px]">
-                    {solution.description}
-                  </p>
-
-                  <div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 font-mono text-[11px] text-slate-100">
-                    {solution.endpoint}
-                  </div>
-
-                  {solution.tags && solution.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-2 text-xs uppercase tracking-wide text-slate-200">
-                      {solution.tags.map((tag) => (
-                        <Badge key={tag} variant="value">
-                          {tag}
-                        </Badge>
-                      ))}
-                    </div>
-                  )}
-
-                  <Button
-                    size="sm"
-                    className="mt-auto inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-white hover:-translate-y-[1px] hover:border-white/30 hover:bg-white/15 hover:shadow-[0_14px_40px_-30px_rgba(56,189,248,0.4)]"
+                  <div
+                    className={cn(
+                      "flex flex-1 flex-col gap-1.5 px-3.5 pb-3.5",
+                      solution.image ? "pt-2" : "pt-2.5"
+                    )}
                   >
-                    <Plug2 className="h-4 w-4" />
-                    Call endpoint
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Button>
+                    {!solution.image && (
+                      <div className="flex flex-wrap gap-2">
+                        <Badge variant="category">
+                          {solution.type.replace(/-/g, " ")}
+                        </Badge>
+                        {solution.group === "partner" ? (
+                          <Badge
+                            variant="value"
+                            className="bg-amber-400/20 text-amber-100 border-amber-300/40"
+                          >
+                            partner
+                          </Badge>
+                        ) : (
+                          <Badge variant="category">{solution.group}</Badge>
+                        )}
+                      </div>
+                    )}
+
+                    <CardTitle className="text-base">{solution.title}</CardTitle>
+
+                    <p className="text-sm leading-snug text-slate-200 line-clamp-2 min-h-[38px]">
+                      {solution.description}
+                    </p>
+
+                    <div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 font-mono text-[11px] text-slate-100">
+                      {solution.endpoint}
+                    </div>
+
+                    <div className="mt-auto border-t border-white/5 pt-3">
+                      <Button
+                        size="sm"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-white hover:-translate-y-[1px] hover:border-white/30 hover:bg-white/15 hover:shadow-[0_14px_40px_-30px_rgba(56,189,248,0.4)]"
+                      >
+                        <Plug2 className="h-4 w-4" />
+                        Call endpoint
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </Card>
-          ))}
+              </Card>
+            ))}
+
+            {Array.from({ length: Math.max(0, 6 - paginatedSolutions.length) }).map((_, index) => (
+              <div
+                key={`ghost-${index}`}
+                className="hidden min-h-[220px] md:block"
+                aria-hidden
+              />
+            ))}
 
             {paginatedSolutions.length === 0 && (
               <div className="col-span-full rounded-2xl border border-white/10 bg-white/5 px-4 py-6 text-center text-sm text-slate-300">
@@ -295,7 +292,7 @@ export default function SolutionsPage() {
           </div>
         </div>
 
-        <div className="mt-auto pt-7 mb-4 flex items-center justify-center gap-3 px-1 text-sm text-slate-200">
+        <div className="pt-4 pb-3 md:mt-1 md:pt-8 md:pb-7 flex items-center justify-center gap-3 px-1 text-sm text-slate-200">
           <button
             type="button"
             aria-label="Previous page"

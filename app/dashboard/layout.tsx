@@ -253,7 +253,7 @@ export default function DashboardLayout({
           </div>
           <div className="flex h-full flex-col">
             <div className="flex-1 overflow-y-auto px-0.5">{sidebarContent}</div>
-            <div className="px-2 pb-4">{sidebarDocs}</div>
+            <div className="px-4 pb-4">{sidebarDocs}</div>
           </div>
         </aside>
 
