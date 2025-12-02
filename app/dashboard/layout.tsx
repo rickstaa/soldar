@@ -83,8 +83,8 @@ export default function DashboardLayout({
     () => (
       <div
         className={cn(
-          "flex h-full flex-col py-3",
-          isCollapsed ? "gap-5 px-2 pt-2" : "gap-9 px-3 pt-8",
+          "flex h-full flex-col py-2",
+          isCollapsed ? "gap-4 px-2 pt-1" : "gap-7 px-3 pt-5",
         )}
       >
         <div
@@ -152,38 +152,36 @@ export default function DashboardLayout({
             </div>
           ))}
         </nav>
-
-        {isCollapsed ? (
-          <Link
-            href="/docs"
-            className="group mt-auto inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/12 bg-white/5 text-sky-200 transition-all duration-200 hover:-translate-y-[1px] hover:border-white/30 hover:bg-white/10 hover:text-white hover:shadow-[0_14px_40px_-30px_rgba(56,189,248,0.4)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
-            aria-label="Open docs"
-          >
-            <BookOpen className="h-5 w-5" />
-          </Link>
-        ) : (
-          <div
-            className="mt-auto rounded-2xl border border-white/10 bg-white/5 p-4 shadow-[0_18px_60px_-50px_rgba(0,0,0,0.9)] transition-all mr-1"
-          >
-            <div className="flex items-center gap-3">
-              <BookOpen className="h-5 w-5 text-sky-300" />
-              <div>
-                <p className="text-sm font-semibold text-white">Docs & guides</p>
-                <p className="text-xs text-slate-300">See how to deploy realtime media flows in minutes.</p>
-              </div>
-            </div>
-            <Button
-              asChild
-              variant="secondary"
-              className="mt-3 w-full justify-center rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white transition-all duration-200 hover:-translate-y-[2px] hover:border-white/25 hover:bg-white/15 hover:text-white hover:shadow-[0_16px_50px_-32px_rgba(56,189,248,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 active:translate-y-[1px]"
-            >
-              <Link href="/docs">Open docs</Link>
-            </Button>
-          </div>
-        )}
       </div>
     ),
     [isCollapsed, pathname],
+  );
+
+  const sidebarDocs = isCollapsed ? (
+    <Link
+      href="/docs"
+      className="group inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/12 bg-white/5 text-sky-200 transition-all duration-200 hover:-translate-y-[1px] hover:border-white/30 hover:bg-white/10 hover:text-white hover:shadow-[0_14px_40px_-30px_rgba(56,189,248,0.4)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+      aria-label="Open docs"
+    >
+      <BookOpen className="h-5 w-5" />
+    </Link>
+  ) : (
+    <div className="rounded-2xl border border-white/10 bg-white/5 p-4 shadow-[0_18px_60px_-50px_rgba(0,0,0,0.9)] transition-all">
+      <div className="flex items-center gap-3">
+        <BookOpen className="h-5 w-5 text-sky-300" />
+        <div>
+          <p className="text-sm font-semibold text-white">Docs & guides</p>
+          <p className="text-xs text-slate-300">See how to deploy realtime media flows in minutes.</p>
+        </div>
+      </div>
+      <Button
+        asChild
+        variant="secondary"
+        className="mt-3 w-full justify-center rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white transition-all duration-200 hover:-translate-y-[2px] hover:border-white/25 hover:bg-white/15 hover:text-white hover:shadow-[0_16px_50px_-32px_rgba(56,189,248,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 active:translate-y-[1px]"
+      >
+        <Link href="/docs">Open docs</Link>
+      </Button>
+    </div>
   );
 
   if (authState !== "authed") {
@@ -208,7 +206,10 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="relative min-h-screen bg-gradient-to-b from-[#070c16] via-[#050811] to-[#03050a] text-white">
+    <div
+      className="relative min-h-screen bg-gradient-to-b from-[#070c16] via-[#050811] to-[#03050a] text-white"
+      style={{ scrollbarGutter: "stable" }}
+    >
       <div className="pointer-events-none absolute inset-0 opacity-[0.85]">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(56,189,248,0.08),transparent_35%),radial-gradient(circle_at_80%_10%,rgba(59,130,246,0.08),transparent_30%),radial-gradient(circle_at_50%_70%,rgba(14,165,233,0.08),transparent_35%)]" />
       </div>
@@ -227,7 +228,10 @@ export default function DashboardLayout({
             isMobileOpen ? "translate-x-0" : "-translate-x-full",
           )}
         >
-          {sidebarContent}
+          <div className="flex h-full flex-col">
+            <div className="flex-1 overflow-y-auto px-0.5">{sidebarContent}</div>
+            <div className="px-2 pb-3">{sidebarDocs}</div>
+          </div>
         </aside>
 
         {/* Desktop sidebar */}
@@ -247,7 +251,10 @@ export default function DashboardLayout({
               {isCollapsed ? <ChevronsRight className="h-4 w-4" /> : <ChevronsLeft className="h-4 w-4" />}
             </button>
           </div>
-          <div className="h-full overflow-y-auto px-0.5">{sidebarContent}</div>
+          <div className="flex h-full flex-col">
+            <div className="flex-1 overflow-y-auto px-0.5">{sidebarContent}</div>
+            <div className="px-2 pb-4">{sidebarDocs}</div>
+          </div>
         </aside>
 
         <div className="flex flex-1 flex-col">
@@ -265,7 +272,7 @@ export default function DashboardLayout({
               <p className="text-sm font-semibold text-white">Realtime AI</p>
             </div>
           </div>
-          <main className="flex-1 px-4 py-8 sm:px-6 lg:px-10">
+          <main className="flex-1 px-4 py-6 sm:px-6 lg:px-10">
             <div className="mx-auto w-full max-w-6xl space-y-6">{children}</div>
           </main>
         </div>

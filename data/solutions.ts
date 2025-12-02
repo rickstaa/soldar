@@ -1,17 +1,17 @@
-import { image } from "framer-motion/client";
-
 export type SolutionEntry = {
   id: string;
   title: string;
   description: string;
   endpoint: string;
   type: "audio-to-text" | "video-to-text" | "audio-to-audio" | "video-to-audio" | "video-to-video" | "text-to-image" | "other";
+  group: "realtime" | "sidecar" | "partner";
   tags?: string[];
   image?: string; // Can be a local /public path or full URL
   navFeatured?: boolean;
   heroFeatured?: boolean;
   listed?: boolean;
   navOrder?: number;
+  partner?: string;
 };
 
 export const solutionsRegistry: SolutionEntry[] = [
@@ -21,6 +21,7 @@ export const solutionsRegistry: SolutionEntry[] = [
     description: "Low-latency speech-to-text with diarization and language detection.",
     endpoint: "/api/solutions/transcription",
     type: "audio-to-text",
+    group: "realtime",
     tags: ["realtime", "low-latency"],
     navFeatured: false,
     heroFeatured: true,
@@ -33,6 +34,7 @@ export const solutionsRegistry: SolutionEntry[] = [
     description: "Embeddings, shot detection, and content tags for live video.",
     endpoint: "/api/solutions/video-understanding",
     type: "video-to-text",
+    group: "realtime",
     tags: ["embeddings", "shots"],
     navFeatured: true,
     navOrder: 3,
@@ -46,6 +48,7 @@ export const solutionsRegistry: SolutionEntry[] = [
     description: "Noise suppression and gain control for real-time streams.",
     endpoint: "/api/solutions/audio-enhancement",
     type: "audio-to-audio",
+    group: "realtime",
     tags: ["denoise", "gain"],
     navFeatured: false,
     listed: true,
@@ -57,6 +60,7 @@ export const solutionsRegistry: SolutionEntry[] = [
     description: "Multi-format, streaming-ready outputs at scale.",
     endpoint: "/api/solutions/transcoding",
     type: "video-to-video",
+    group: "realtime",
     tags: ["multi-format", "streaming"],
     navFeatured: true,
     navOrder: 1,
@@ -69,6 +73,7 @@ export const solutionsRegistry: SolutionEntry[] = [
     description: "Embeddings, event detection, and semantic tags.",
     endpoint: "/api/solutions/audio-understanding",
     type: "audio-to-text",
+    group: "realtime",
     tags: ["embeddings", "events"],
     navFeatured: true,
     navOrder: 4,
@@ -81,11 +86,25 @@ export const solutionsRegistry: SolutionEntry[] = [
     description: "Filters, overlays, and generative effects.",
     endpoint: "/api/solutions/video-augmentation",
     type: "video-to-video",
+    group: "partner",
+    partner: "Daydream",
     tags: ["filters", "effects"],
     navFeatured: true,
     navOrder: 5,
     listed: false,
     image: "https://clips.t3.storage.dev/assets/1763493977479-6ccffce6.png",
+  },
+  {
+    id: "llm-sidecar",
+    title: "LLM synthesis & prompts",
+    description: "Batch summarization, prompting, and task orchestration for augmenting real-time outputs.",
+    endpoint: "/api/solutions/llm-sidecar",
+    type: "other",
+    group: "sidecar",
+    tags: ["llm", "batch", "summaries"],
+    navFeatured: false,
+    listed: true,
+    image: "https://news.mit.edu/sites/default/files/styles/news_article__image_gallery/public/images/202502/MIT-Semantic-Hub-01_0.jpg?itok=hS_bdkWr",
   },
 ];
 
