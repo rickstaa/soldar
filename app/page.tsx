@@ -143,12 +143,19 @@ function SolutionsSection() {
   }, [homepageSolutions.length]);
 
   return (
-    <section id="solutions" className="border-t border-white/5 bg-[#050816]">
+    <section
+      id="solutions"
+      className="border-t border-white/5 bg-gradient-to-b from-[#0a0f1f] via-[#090c18] to-[#060811]"
+    >
       <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="mb-8 flex items-end justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-semibold text-white sm:text-3xl">Ready-to-use media solutions</h2>
-            <p className="mt-2 max-w-2xl text-sm text-slate-300">
+            <h2 className="text-2xl font-semibold text-white sm:text-3xl">
+              <span className="bg-gradient-to-r from-sky-300 via-indigo-200 to-pink-200 bg-clip-text text-transparent">
+                Ready-to-use media solutions
+              </span>
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm text-slate-200/90">
               Call them directly over API or plug them into multi-step flows in the builder.
             </p>
           </div>
@@ -431,7 +438,11 @@ function PricingEstimatorWidget() {
 
 function FooterSection() {
   return (
-    <footer className="border-t border-white/5 bg-[#03050b]">
+    <footer className="relative overflow-hidden border-t border-white/8 bg-gradient-to-br from-[#060914] via-[#080d1a] to-[#0d1226]">
+      <div className="pointer-events-none absolute inset-0 opacity-70">
+        <div className="absolute -left-10 top-[-80px] h-64 w-64 rounded-full bg-sky-500/10 blur-3xl" />
+        <div className="absolute right-[-60px] bottom-[-80px] h-72 w-72 rounded-full bg-indigo-500/12 blur-3xl" />
+      </div>
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-8 lg:flex-row lg:justify-between">
           <div className="space-y-3 lg:max-w-sm">
@@ -443,21 +454,21 @@ function FooterSection() {
               <a
                 aria-label="X"
                 href="https://twitter.com"
-                className="rounded-full border border-white/10 bg-white/5 p-2 hover:border-white/25 hover:bg-white/10"
+                className="rounded-full border border-white/12 bg-white/5 p-2 transition hover:border-sky-300/50 hover:bg-sky-500/10"
               >
                 <FaXTwitter className="h-4 w-4" />
               </a>
               <a
                 aria-label="GitHub"
                 href="https://github.com"
-                className="rounded-full border border-white/10 bg-white/5 p-2 hover:border-white/25 hover:bg-white/10"
+                className="rounded-full border border-white/12 bg-white/5 p-2 transition hover:border-sky-300/50 hover:bg-sky-500/10"
               >
                 <FaGithub className="h-4 w-4" />
               </a>
               <a
                 aria-label="LinkedIn"
                 href="https://linkedin.com"
-                className="rounded-full border border-white/10 bg-white/5 p-2 hover:border-white/25 hover:bg-white/10"
+                className="rounded-full border border-white/12 bg-white/5 p-2 transition hover:border-sky-300/50 hover:bg-sky-500/10"
               >
                 <FaLinkedinIn className="h-4 w-4" />
               </a>
@@ -519,7 +530,7 @@ function FooterSection() {
           </div>
         </div>
 
-        <div className="mt-6 border-t border-white/5 py-4 text-center text-xs text-slate-500">
+        <div className="mt-6 border-t border-white/8 py-4 text-center text-xs text-slate-500">
           © {new Date().getFullYear()} Soldar. All rights reserved.
         </div>
       </div>

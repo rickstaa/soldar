@@ -2,6 +2,7 @@
 
 import { JSX } from "react";
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Card, CardTitle } from "@/components/ui/shad-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +20,7 @@ import { cn } from "@/lib/utils";
 export default function SolutionsPage() {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
+  const router = useRouter();
 
   useEffect(() => {
     setPage(1);
@@ -192,7 +194,16 @@ export default function SolutionsPage() {
             {paginatedSolutions.map((solution) => (
               <Card
                 key={solution.id}
-                className="flex h-full min-h-[220px] flex-col overflow-hidden border border-white/10 bg-[#0d111a] text-white shadow-[0_25px_70px_-45px_rgba(0,0,0,0.8)] transition-all duration-200 hover:scale-[1.02] hover:bg-white/5"
+                role="button"
+                tabIndex={0}
+                onClick={() => router.push(`/dashboard/solutions/${solution.id}`)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    router.push(`/dashboard/solutions/${solution.id}`);
+                  }
+                }}
+                className="flex h-full min-h-[220px] cursor-pointer flex-col overflow-hidden border border-white/10 bg-[#0d111a] text-white shadow-[0_25px_70px_-45px_rgba(0,0,0,0.8)] transition-all duration-200 hover:scale-[1.02] hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400/70"
               >
                 <div className="flex h-full flex-col space-y-2">
                   {solution.image && (
@@ -262,11 +273,16 @@ export default function SolutionsPage() {
 
                     <div className="mt-auto border-t border-white/5 pt-3">
                       <Button
+                        type="button"
                         size="sm"
                         className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-white hover:-translate-y-[1px] hover:border-white/30 hover:bg-white/15 hover:shadow-[0_14px_40px_-30px_rgba(56,189,248,0.4)]"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          router.push(`/dashboard/solutions/${solution.id}`);
+                        }}
                       >
                         <Plug2 className="h-4 w-4" />
-                        Call endpoint
+                        Open playground
                         <ArrowRight className="h-3.5 w-3.5" />
                       </Button>
                     </div>
