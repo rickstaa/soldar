@@ -1,5 +1,6 @@
 "use client";
 
+import {JSX} from "react";
 import { useEffect, useMemo, useState } from "react";
 import { Card, CardTitle } from "@/components/ui/shad-card";
 import { Button } from "@/components/ui/button";
