@@ -18,10 +18,13 @@ export default function DashboardHome() {
           <h1 className="text-2xl font-semibold text-white">Your realtime AI workspace</h1>
           <p className="text-slate-300">Build, deploy, and monitor your media pipelines across the decentralized network.</p>
         </div>
-        <Button asChild className="mt-2 md:mt-0">
+        <Button
+          asChild
+          className="group mt-2 h-10 rounded-full bg-sky-500 px-4 text-white shadow-md shadow-sky-500/20 transition-all duration-200 hover:scale-[1.01] hover:bg-slate-100 hover:text-slate-900 hover:shadow-lg hover:shadow-sky-400/20 focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b101b] md:mt-0"
+        >
           <Link href="/dashboard/builder">
             Create workflow
-            <ArrowRight className="ml-2 h-4 w-4" />
+            <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
           </Link>
         </Button>
       </header>

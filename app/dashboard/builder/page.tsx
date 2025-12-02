@@ -190,10 +190,9 @@ function BuilderContent({
         </div>
         <div className="flex items-center gap-2">
           <Button
-            size="sm"
-            className="rounded-full bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-[0_10px_30px_-18px_rgba(59,130,246,0.8)] transition hover:from-sky-400 hover:to-indigo-400 hover:shadow-[0_14px_40px_-20px_rgba(59,130,246,0.9)]"
+            className="group h-10 rounded-full bg-sky-500 px-4 text-white shadow-md shadow-sky-500/20 transition-all duration-200 hover:scale-[1.01] hover:bg-slate-100 hover:text-slate-900 hover:shadow-lg hover:shadow-sky-400/20 focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c1525]"
           >
-            <Plus className="mr-2 h-4 w-4" />
+            <Plus className="mr-2 h-4 w-4 transition-transform duration-200 group-hover:scale-110" />
             New workflow
           </Button>
         </div>
