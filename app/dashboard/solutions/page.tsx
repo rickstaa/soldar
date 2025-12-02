@@ -1,6 +1,6 @@
 "use client";
 
-import {JSX} from "react";
+import { JSX } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { Card, CardTitle } from "@/components/ui/shad-card";
 import { Button } from "@/components/ui/button";
@@ -187,13 +187,14 @@ export default function SolutionsPage() {
       </div>
 
       <div className="flex flex-col min-h-[70vh]">
-        <div className="grid min-h-[400px] flex-1 gap-x-6 gap-y-6 md:grid-cols-3 items-start">
+        <div className="flex-1">
+          <div className="grid auto-rows-[1fr] content-start items-stretch gap-x-6 gap-y-6 md:grid-cols-3">
           {paginatedSolutions.map((solution) => (
             <Card
               key={solution.id}
-              className="min-h-[240px] overflow-hidden border border-white/10 bg-[#0d111a] text-white shadow-[0_25px_70px_-45px_rgba(0,0,0,0.8)] transition-all duration-200 hover:scale-[1.02] hover:bg-white/5"
+              className="flex h-full min-h-[240px] flex-col overflow-hidden border border-white/10 bg-[#0d111a] text-white shadow-[0_25px_70px_-45px_rgba(0,0,0,0.8)] transition-all duration-200 hover:scale-[1.02] hover:bg-white/5"
             >
-              <div className="space-y-2.5">
+              <div className="flex h-full flex-col space-y-2.5">
                 {solution.image && (
                   <div className="relative overflow-hidden">
                     <div
@@ -210,11 +211,17 @@ export default function SolutionsPage() {
                         {solution.type.replace(/-/g, " ")}
                       </Badge>
                       {solution.group === "partner" ? (
-                        <Badge variant="value" className="backdrop-blur bg-amber-400/20 text-amber-100 border-amber-300/40">
+                        <Badge
+                          variant="value"
+                          className="backdrop-blur bg-amber-400/20 text-amber-100 border-amber-300/40"
+                        >
                           partner
                         </Badge>
                       ) : (
-                        <Badge variant="category" className="backdrop-blur">
+                        <Badge
+                          variant="category"
+                          className="backdrop-blur"
+                        >
                           {solution.group}
                         </Badge>
                       )}
@@ -224,8 +231,8 @@ export default function SolutionsPage() {
 
                 <div
                   className={cn(
-                    "space-y-2.5 px-5 pb-4",
-                    solution.image ? "pt-3" : "pt-3"
+                    "flex flex-1 flex-col gap-2 px-4 pb-4",
+                    solution.image ? "pt-2.5" : "pt-3"
                   )}
                 >
                   {!solution.image && (
@@ -234,7 +241,10 @@ export default function SolutionsPage() {
                         {solution.type.replace(/-/g, " ")}
                       </Badge>
                       {solution.group === "partner" ? (
-                        <Badge variant="value" className="bg-amber-400/20 text-amber-100 border-amber-300/40">
+                        <Badge
+                          variant="value"
+                          className="bg-amber-400/20 text-amber-100 border-amber-300/40"
+                        >
                           partner
                         </Badge>
                       ) : (
@@ -245,7 +255,7 @@ export default function SolutionsPage() {
 
                   <CardTitle className="text-base">{solution.title}</CardTitle>
 
-                  <p className="text-sm leading-snug text-slate-200">
+                  <p className="text-sm leading-snug text-slate-200 line-clamp-2 min-h-[38px]">
                     {solution.description}
                   </p>
 
@@ -265,7 +275,7 @@ export default function SolutionsPage() {
 
                   <Button
                     size="sm"
-                    className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-white hover:-translate-y-[1px] hover:border-white/30 hover:bg-white/15 hover:shadow-[0_14px_40px_-30px_rgba(56,189,248,0.4)]"
+                    className="mt-auto inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-white hover:-translate-y-[1px] hover:border-white/30 hover:bg-white/15 hover:shadow-[0_14px_40px_-30px_rgba(56,189,248,0.4)]"
                   >
                     <Plug2 className="h-4 w-4" />
                     Call endpoint
@@ -276,15 +286,16 @@ export default function SolutionsPage() {
             </Card>
           ))}
 
-          {paginatedSolutions.length === 0 && (
-            <div className="col-span-full rounded-2xl border border-white/10 bg-white/5 px-4 py-6 text-center text-sm text-slate-300">
-              No solutions matched your filters. Try removing the group filter or
-              using a broader search term.
-            </div>
-          )}
+            {paginatedSolutions.length === 0 && (
+              <div className="col-span-full rounded-2xl border border-white/10 bg-white/5 px-4 py-6 text-center text-sm text-slate-300">
+                No solutions matched your filters. Try removing the group filter
+                or using a broader search term.
+              </div>
+            )}
+          </div>
         </div>
 
-        <div className="mt-7 mb-4 flex items-center justify-center gap-3 px-1 text-sm text-slate-200">
+        <div className="mt-auto pt-7 mb-4 flex items-center justify-center gap-3 px-1 text-sm text-slate-200">
           <button
             type="button"
             aria-label="Previous page"
