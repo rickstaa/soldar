@@ -113,7 +113,7 @@ export function Logo({
   glowClassName,
   textClassName,
   size = 24,
-  label = "soldar.io",
+  label = "Soldar.io",
   ...props
 }: LogoProps) {
   return (
