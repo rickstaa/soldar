@@ -79,6 +79,8 @@ export default function DashboardLayout({
     setIsMobileOpen(false);
   }, [pathname]);
 
+  const isBuilder = pathname.startsWith("/dashboard/builder");
+
   const sidebarContent = useMemo(
     () => (
       <div
@@ -273,7 +275,11 @@ export default function DashboardLayout({
             </div>
           </div>
           <main className="flex-1 px-4 py-6 sm:px-6 lg:px-10">
-            <div className="mx-auto w-full max-w-6xl space-y-6">{children}</div>
+            {isBuilder ? (
+              <div className="h-full w-full">{children}</div>
+            ) : (
+              <div className="mx-auto w-full max-w-6xl space-y-6">{children}</div>
+            )}
           </main>
         </div>
       </div>
