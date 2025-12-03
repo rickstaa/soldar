@@ -104,7 +104,7 @@ export const solutionsRegistry: SolutionEntry[] = [
   },
   {
     id: "llm",
-    title: "LLM synthesis & prompts",
+    title: "LLM",
     description: "Batch summarization, prompting, and task orchestration for augmenting real-time outputs.",
     endpoint: "/api/solutions/llm",
     type: "other",
