@@ -142,8 +142,8 @@ function GeneralSolutionPage({ solution }: { solution: Solution }) {
   };
 
   return (
-    <div className="flex min-h-full flex-col gap-5 text-white">
-      <div className="flex items-center justify-between">
+    <div className="flex min-h-full flex-col gap-5 overflow-x-hidden text-white">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/dashboard/solutions"
           className="inline-flex items-center gap-2 text-sm text-slate-200 transition hover:text-white"
@@ -185,7 +185,7 @@ function GeneralSolutionPage({ solution }: { solution: Solution }) {
                 backgroundImage: `linear-gradient(180deg, rgba(5,8,17,0.15), rgba(5,8,17,0.85)), url(${solution.image})`,
               }}
             />
-            <div className="relative flex h-44 items-end justify-between p-4">
+            <div className="relative flex h-44 flex-wrap items-end justify-between gap-3 p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge className="border-white/25 bg-black/50 text-white backdrop-blur-sm">
                   {solution.type.replace(/-/g, " ")}
@@ -611,8 +611,8 @@ function LlmSolutionPage({ solution }: { solution: Solution }) {
   );
 
   return (
-    <div className="flex min-h-full flex-col gap-5 text-white">
-      <div className="flex items-center justify-between">
+    <div className="flex min-h-full flex-col gap-5 overflow-x-hidden text-white">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/dashboard/solutions"
           className="inline-flex items-center gap-2 text-sm text-slate-200 transition hover:text-white"
@@ -645,14 +645,14 @@ function LlmSolutionPage({ solution }: { solution: Solution }) {
             />
           )}
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(59,130,246,0.11),transparent_35%),radial-gradient(circle_at_85%_10%,rgba(94,234,212,0.11),transparent_32%)]" />
-          <div className="relative flex min-h-[120px] items-end justify-between gap-3 px-5 py-4 md:items-center md:py-5">
+          <div className="relative flex min-h-[120px] flex-wrap items-end justify-between gap-3 px-5 py-4 md:items-center md:py-5">
             <div className="space-y-0.5">
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200">LLM playground</p>
               <p className="text-sm font-medium text-white">
                 Batch summarization, prompting, and task orchestration.
               </p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-black/60 px-3 py-1.5 text-[11px] font-medium text-slate-100 backdrop-blur-sm">
                 <span className="rounded-full bg-emerald-400/25 px-1.5 py-0.5 text-[10px] uppercase tracking-[0.16em] text-emerald-200">
                   POST
@@ -663,7 +663,7 @@ function LlmSolutionPage({ solution }: { solution: Solution }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 border-b border-white/10 bg-black/25 px-5 pt-2 pb-2 backdrop-blur-sm">
+        <div className="flex items-center gap-2 overflow-x-auto border-b border-white/10 bg-black/25 px-5 pt-2 pb-2 backdrop-blur-sm">
           {(["playground", "api", "activity"] as PlaygroundTab[]).map((value) => (
             <button
               key={value}
@@ -683,16 +683,16 @@ function LlmSolutionPage({ solution }: { solution: Solution }) {
 
         {tab === "playground" && (
           <div className="px-5 pb-5 pt-4">
-            <div className="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)]">
-              <div className="space-y-4">
+            <div className="grid min-w-0 gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)]">
+              <div className="min-w-0 space-y-4">
                 <div className="space-y-2">
                   <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">System</p>
-                  <div className="flex items-center gap-2 text-[12px] text-slate-300">
+                  <div className="flex flex-col gap-1 text-[12px] text-slate-300 sm:flex-row sm:items-center sm:gap-2">
                     <span className="text-xs text-slate-400">Model</span>
                     <Input
                       value={model}
                       onChange={(event) => setModel(event.target.value)}
-                      className="h-8 w-70 rounded-lg border border-white/12 bg-black/30 px-2 text-xs"
+                      className="h-8 w-full min-w-0 rounded-lg border border-white/12 bg-black/30 px-2 text-xs sm:max-w-[320px]"
                       placeholder="auto"
                     />
                   </div>
@@ -794,9 +794,9 @@ function LlmSolutionPage({ solution }: { solution: Solution }) {
                 </div>
               </div>
 
-              <div className="flex h-full flex-col gap-4">
+              <div className="min-w-0 flex h-full flex-col gap-4">
                 <div className="flex-1 rounded-xl border border-white/10 bg-black/60 px-4 py-3 font-mono text-xs text-slate-50 backdrop-blur-sm shadow-[0_8px_20px_-12px_rgba(0,0,0,0.6)]">
-                  <div className="mb-2 flex items-center justify-between text-[11px] text-slate-400">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
                     <span>Streaming from Livepeer gateway</span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-white/5 px-2 py-0.5">
                       <span className={cn("h-1.5 w-1.5 rounded-full", isRunning ? "bg-amber-400" : "bg-emerald-400")} />
@@ -804,7 +804,7 @@ function LlmSolutionPage({ solution }: { solution: Solution }) {
                     </span>
                   </div>
                   <div className="flex h-[calc(100%-34px)] flex-col">
-                    <div className="min-h-[280px] max-h-[360px] flex-1 overflow-auto rounded-md border border-white/10 bg-black/45 p-3">
+                    <div className="min-h-[280px] max-h-[360px] flex-1 min-w-0 overflow-auto rounded-md border border-white/10 bg-black/45 p-3">
                       <pre className="whitespace-pre-wrap break-words">{responseText}</pre>
                     </div>
                   </div>
