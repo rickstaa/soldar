@@ -70,50 +70,59 @@ function WhySoldarSection() {
   return (
     <section
       id="why-soldar"
-      className="border-t border-white/5 bg-gradient-to-b from-[#050816] via-[#050816] to-[#020617]"
+      className="relative border-t border-white/5 bg-gradient-to-b from-[#050816] via-[#050816] to-[#020617] py-28"
     >
-      <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-16 sm:px-6 lg:flex-row lg:items-start lg:py-24">
-        <div className="space-y-4 lg:w-[38%]">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-sky-400/80">Why Soldar</p>
-          <h2 className="text-2xl font-semibold text-white sm:text-3xl lg:text-4xl">Infra designed for real-time AI media.</h2>
-          <p className="text-sm text-slate-300 sm:text-base max-w-md">Built for live video and audio, not generic batch jobs.</p>
-        </div>
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0a0f1c]/95 shadow-[0_40px_140px_-80px_rgba(0,0,0,1)] ring-1 ring-white/5">
+          <div className="pointer-events-none absolute inset-x-6 top-6 h-32 rounded-full bg-[radial-gradient(circle_at_left,rgba(125,211,252,0.12),transparent_55%)] blur-sm" />
+          <div className="flex flex-col gap-12 px-6 py-12 sm:px-10 lg:flex-row lg:items-start lg:py-16">
+            <div className="relative space-y-5 lg:w-[38%]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-sky-400/80">Why Soldar</p>
+              <h2 className="text-3xl font-semibold text-white sm:text-4xl lg:text-[2.6rem]">
+                Infra designed for real-time AI media.
+              </h2>
+              <p className="max-w-md text-base text-slate-200/90 sm:text-lg">
+                Built for live video and audio, not generic batch jobs.
+              </p>
+            </div>
 
-        <div className="lg:w-[62%]">
-          <div className="overflow-hidden rounded-3xl border border-white/8 bg-white/[0.03] shadow-[0_30px_80px_-50px_rgba(0,0,0,1)] divide-y divide-white/5">
-            {features.map((feature) => {
-              const isOpen = openItem === feature.id;
-              return (
-                <div key={feature.id} className="group">
-                  <button
-                    type="button"
-                    onClick={() => setOpenItem(isOpen ? null : feature.id)}
-                    className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition-all duration-200 hover:-translate-y-[1px] hover:bg-white/[0.05] sm:px-6 sm:py-5"
-                    aria-expanded={isOpen}
-                  >
-                    <div className="flex flex-1 flex-col gap-1">
-                      <h3 className="text-sm font-semibold text-white sm:text-base">{feature.title}</h3>
+            <div className="lg:w-[62%]">
+              <div className="overflow-hidden rounded-3xl border border-white/8 bg-white/[0.03] shadow-[0_30px_80px_-50px_rgba(0,0,0,1)] divide-y divide-white/5">
+                {features.map((feature) => {
+                  const isOpen = openItem === feature.id;
+                  return (
+                    <div key={feature.id} className="group">
+                      <button
+                        type="button"
+                        onClick={() => setOpenItem(isOpen ? null : feature.id)}
+                        className="flex w-full items-center justify-between gap-3 px-5 py-5 text-left transition-all duration-200 hover:-translate-y-[1px] hover:bg-white/[0.05] sm:px-6 sm:py-6"
+                        aria-expanded={isOpen}
+                      >
+                        <div className="flex flex-1 flex-col gap-1.5">
+                          <h3 className="text-base font-semibold text-white sm:text-lg">{feature.title}</h3>
+                        </div>
+                        <span
+                          className={cn(
+                            "hidden h-1 w-12 rounded-full bg-sky-400/30 transition sm:inline-flex",
+                            isOpen && "bg-sky-400/80",
+                          )}
+                        />
+                      </button>
+                      <div
+                        className={cn(
+                          "overflow-hidden transition-[max-height] duration-200",
+                          isOpen ? "max-h-32" : "max-h-0",
+                        )}
+                      >
+                        <div className="px-5 pb-6 pt-0 text-sm text-slate-300 sm:px-6">
+                          {feature.description}
+                        </div>
+                      </div>
                     </div>
-                    <span
-                      className={cn(
-                        "hidden h-1 w-10 rounded-full bg-sky-400/30 transition sm:inline-flex",
-                        isOpen && "bg-sky-400/80",
-                      )}
-                    />
-                  </button>
-                  <div
-                    className={cn(
-                      "overflow-hidden transition-[max-height] duration-200",
-                      isOpen ? "max-h-24" : "max-h-0",
-                    )}
-                  >
-                    <div className="px-5 pb-5 pt-0 text-sm text-slate-300 sm:px-6">
-                      {feature.description}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -145,9 +154,10 @@ function SolutionsSection() {
   return (
     <section
       id="solutions"
-      className="border-t border-white/5 bg-gradient-to-b from-[#0a0f1f] via-[#090c18] to-[#060811]"
+      className="relative border-t border-white/5 bg-[#05070d] py-28"
     >
-      <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-10 h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent" />
         <div className="mb-8 flex items-end justify-between gap-4">
           <div>
             <h2 className="text-2xl font-semibold text-white sm:text-3xl">
@@ -169,7 +179,9 @@ function SolutionsSection() {
           </Button>
         </div>
 
-        <div className="relative flex items-center justify-center gap-4">
+        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] px-4 py-10 shadow-[0_40px_140px_-90px_rgba(0,0,0,1)] ring-1 ring-white/5">
+          <div className="pointer-events-none absolute inset-x-6 top-0 h-24 bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.08),transparent_65%)]" />
+          <div className="relative flex items-center justify-center gap-4">
           <Button
             variant="ghost"
             size="icon"
@@ -181,7 +193,7 @@ function SolutionsSection() {
           </Button>
 
         {homepageSolutions.length > 0 && (
-          <div className="flex w-full max-w-6xl flex-col gap-4 md:flex-row">
+          <div className="flex w-full max-w-6xl flex-col gap-6 md:flex-row">
             {[currentIndex, (currentIndex + 1) % homepageSolutions.length].map((idx, position) => (
               <a
                 key={`${idx}-${position}`}
@@ -244,7 +256,7 @@ function SolutionsSection() {
         </div>
 
         {homepageSolutions.length > 0 && (
-          <div className="mt-4 flex items-center justify-center gap-2">
+          <div className="mt-6 flex items-center justify-center gap-2">
             {homepageSolutions.map((_, idx) => (
               <button
                 key={idx}
@@ -259,6 +271,7 @@ function SolutionsSection() {
             ))}
           </div>
         )}
+        </div>
       </div>
     </section>
   );
@@ -266,39 +279,44 @@ function SolutionsSection() {
 
 function BuilderSection() {
   return (
-    <section id="builder" className="border-t border-white/5 bg-[#050814]">
-      <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-16 lg:flex-row lg:items-center lg:py-24">
-        <div className="space-y-4 lg:w-1/2">
-          <h2 className="text-2xl font-semibold text-white sm:text-3xl">Build real-time pipelines in minutes</h2>
-          <p className="text-sm text-slate-300">
-            Visually solder blocks into flows that handle ingest, understanding, enhancement, and delivery.
-          </p>
-          <ul className="space-y-2 text-sm text-slate-300">
-            <li>• Drag-and-drop real-time and async blocks.</li>
-            <li>• Inspect intermediate frames, waveforms, and tokens.</li>
-            <li>• Mix live processing with batch summaries and prompts.</li>
-            <li>• Deploy flows that auto-scale with your traffic.</li>
-          </ul>
-          <Button className="mt-4 bg-sky-500 text-white hover:bg-sky-400">Try the builder</Button>
-        </div>
+    <section id="builder" className="relative border-t border-white/5 bg-[#03040a] py-28">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-10 h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+        <div className="flex flex-col gap-12 lg:flex-row lg:items-center">
+          <div className="space-y-4 lg:w-1/2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-sky-400/80">The Builder</p>
+            <h2 className="text-3xl font-semibold text-white sm:text-4xl">Build real-time pipelines in minutes</h2>
+            <p className="text-base text-slate-200/90">
+              Visually solder blocks into flows that handle ingest, understanding, enhancement, and delivery.
+            </p>
+            <ul className="space-y-2 text-sm text-slate-200/90">
+              <li>• Drag-and-drop real-time and async blocks.</li>
+              <li>• Inspect intermediate frames, waveforms, and tokens.</li>
+              <li>• Mix live processing with batch summaries and prompts.</li>
+              <li>• Deploy flows that auto-scale with your traffic.</li>
+            </ul>
+            <Button className="mt-4 bg-sky-500 text-white hover:bg-sky-400">Try the builder</Button>
+          </div>
 
-        <div className="lg:w-1/2">
-          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 shadow-xl shadow-black/40">
-            <div className="grid gap-3">
-              <div className="flex items-center gap-2">
-                <div className="h-3 w-3 rounded-full bg-emerald-400" />
-                <p className="text-xs uppercase tracking-wide text-slate-300">Flow preview</p>
-              </div>
-              <div className="space-y-3 rounded-xl border border-white/10 bg-[#0f1420] p-3">
-                <BlockCard label="Ingest" detail="RTMP / WebRTC" />
-                <Connector />
-                <BlockCard label="Video understanding" detail="Embeddings + shots" accent="sky" />
-                <Connector />
-                <BlockCard label="Audio transcription" detail="Diarization + language ID" accent="violet" />
-                <Connector />
-                <BlockCard label="LLM async" detail="Summaries + prompts" accent="amber" />
-                <Connector />
-                <BlockCard label="Delivery" detail="Webhooks + storage" />
+          <div className="relative lg:w-1/2">
+            <div className="pointer-events-none absolute -inset-x-10 -top-8 h-64 bg-[radial-gradient(circle_at_center,rgba(79,70,229,0.14),transparent_60%)] blur-3xl" />
+            <div className="relative rounded-2xl border border-white/10 bg-white/[0.02] p-5 shadow-xl shadow-black/40">
+              <div className="grid gap-3">
+                <div className="flex items-center gap-2">
+                  <div className="h-3 w-3 rounded-full bg-emerald-400" />
+                  <p className="text-xs uppercase tracking-wide text-slate-300">Flow preview</p>
+                </div>
+                <div className="space-y-3 rounded-xl border border-white/10 bg-[#0f1420] p-4">
+                  <BlockCard label="Ingest" detail="RTMP / WebRTC" />
+                  <Connector />
+                  <BlockCard label="Video understanding" detail="Embeddings + shots" accent="sky" />
+                  <Connector />
+                  <BlockCard label="Audio transcription" detail="Diarization + language ID" accent="violet" />
+                  <Connector />
+                  <BlockCard label="LLM async" detail="Summaries + prompts" accent="amber" />
+                  <Connector />
+                  <BlockCard label="Delivery" detail="Webhooks + storage" />
+                </div>
               </div>
             </div>
           </div>
@@ -344,16 +362,20 @@ function Connector() {
 
 function PricingSection() {
   return (
-    <section id="pricing" className="border-t border-white/5 bg-[#040712]">
-      <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-        <div className="mx-auto mb-8 max-w-2xl text-center">
-          <h2 className="text-2xl font-semibold text-white sm:text-3xl">Pay only for what you stream</h2>
-          <p className="mt-2 text-sm text-slate-300">
-            Pricing is based on stream-seconds and the complexity of the blocks you use.
-          </p>
-        </div>
+    <section id="pricing" className="relative border-t border-white/5 bg-[#040712] py-28">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.05] p-8 shadow-[0_40px_140px_-90px_rgba(0,0,0,1)] ring-1 ring-white/10 sm:p-10">
+          <div className="mx-auto mb-8 max-w-2xl text-center">
+            <h2 className="text-3xl font-semibold text-white sm:text-4xl">Pay only for what you stream</h2>
+            <p className="mt-2 text-base text-slate-200/90">
+              Pricing is based on stream-seconds and the complexity of the blocks you use.
+            </p>
+          </div>
 
-        <PricingEstimatorWidget />
+          <div className="space-y-8">
+            <PricingEstimatorWidget />
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -450,12 +472,8 @@ function PricingEstimatorWidget() {
 
 function FooterSection() {
   return (
-    <footer className="relative overflow-hidden border-t border-white/8 bg-gradient-to-br from-[#060914] via-[#080d1a] to-[#0d1226]">
-      <div className="pointer-events-none absolute inset-0 opacity-70">
-        <div className="absolute -left-10 top-[-80px] h-64 w-64 rounded-full bg-sky-500/10 blur-3xl" />
-        <div className="absolute right-[-60px] bottom-[-80px] h-72 w-72 rounded-full bg-indigo-500/12 blur-3xl" />
-      </div>
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+    <footer className="relative overflow-hidden border-t border-white/8 bg-[#060914]">
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-8 lg:flex-row lg:justify-between">
           <div className="space-y-3 lg:max-w-sm">
             <Logo />
