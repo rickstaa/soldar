@@ -177,6 +177,35 @@ function GeneralSolutionPage({ solution }: { solution: Solution }) {
           />
         )}
 
+        {solution.image && (
+          <div className="relative mb-5 overflow-hidden rounded-2xl border border-white/10 bg-white/5">
+            <div
+              className="absolute inset-0 bg-cover bg-center"
+              style={{
+                backgroundImage: `linear-gradient(180deg, rgba(5,8,17,0.15), rgba(5,8,17,0.85)), url(${solution.image})`,
+              }}
+            />
+            <div className="relative flex h-44 items-end justify-between p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge className="border-white/25 bg-black/50 text-white backdrop-blur-sm">
+                  {solution.type.replace(/-/g, " ")}
+                </Badge>
+                <Badge className="border-white/25 bg-sky-500/20 text-sky-100 backdrop-blur-sm">
+                  {solution.group === "async" ? "Async" : "Realtime"}
+                </Badge>
+                {solution.partner && (
+                  <Badge className="border-amber-200/50 bg-amber-400/15 text-amber-50 backdrop-blur-sm">
+                    {solution.partner}
+                  </Badge>
+                )}
+              </div>
+              <div className="rounded-full border border-white/20 bg-black/40 px-3 py-1 text-[11px] uppercase tracking-[0.2em] text-slate-200 backdrop-blur-sm">
+                Playground
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="relative flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.2em] text-sky-300/80">
@@ -606,19 +635,30 @@ function LlmSolutionPage({ solution }: { solution: Solution }) {
       </div>
 
       <Card className="overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#0a0d14] via-[#0b1018] to-[#05070d] shadow-[0_30px_90px_-70px_rgba(0,0,0,1)]">
-        <div className="flex items-center justify-between gap-3 rounded-t-2xl border-b border-white/10 bg-black/35 px-5 py-3 backdrop-blur-sm">
-          <div className="space-y-0.5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">LLM playground</p>
-            <p className="text-sm font-medium text-slate-100">
-              Batch summarization, prompting, and task orchestration.
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/60 px-3 py-1.5 text-[11px] font-medium text-slate-100">
-              <span className="rounded-full bg-emerald-400/20 px-1.5 py-0.5 text-[10px] uppercase tracking-[0.16em] text-emerald-200">
-                POST
-              </span>
-              <span className="font-mono opacity-90">/api/solutions/llm</span>
+        <div className="relative overflow-hidden rounded-t-2xl border-b border-white/10">
+          {solution.image && (
+            <div
+              className="absolute inset-0 bg-cover bg-center"
+              style={{
+                backgroundImage: `linear-gradient(180deg, rgba(5,8,17,0.12), rgba(5,8,17,0.75)), url(${solution.image})`,
+              }}
+            />
+          )}
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(59,130,246,0.11),transparent_35%),radial-gradient(circle_at_85%_10%,rgba(94,234,212,0.11),transparent_32%)]" />
+          <div className="relative flex min-h-[120px] items-end justify-between gap-3 px-5 py-4 md:items-center md:py-5">
+            <div className="space-y-0.5">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200">LLM playground</p>
+              <p className="text-sm font-medium text-white">
+                Batch summarization, prompting, and task orchestration.
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-black/60 px-3 py-1.5 text-[11px] font-medium text-slate-100 backdrop-blur-sm">
+                <span className="rounded-full bg-emerald-400/25 px-1.5 py-0.5 text-[10px] uppercase tracking-[0.16em] text-emerald-200">
+                  POST
+                </span>
+                <span className="font-mono opacity-90">/api/solutions/llm</span>
+              </div>
             </div>
           </div>
         </div>
@@ -652,7 +692,7 @@ function LlmSolutionPage({ solution }: { solution: Solution }) {
                     <Input
                       value={model}
                       onChange={(event) => setModel(event.target.value)}
-                      className="h-8 w-44 rounded-lg border border-white/12 bg-black/30 px-2 text-xs"
+                      className="h-8 w-70 rounded-lg border border-white/12 bg-black/30 px-2 text-xs"
                       placeholder="auto"
                     />
                   </div>
