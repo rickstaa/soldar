@@ -173,24 +173,21 @@ export default function SolutionDetailPage() {
             <h1 className="text-2xl font-semibold leading-tight sm:text-3xl">{solution.title}</h1>
             <p className="max-w-3xl text-sm text-slate-200">{solution.description}</p>
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="category">{solution.type.replace(/-/g, " ")}</Badge>
-              <Badge
-                variant="value"
-                className={cn(
-                  "border-white/20",
-                  solution.group === "partner"
-                    ? "bg-amber-400/15 text-amber-100 border-amber-300/30"
-                    : "bg-sky-500/15 text-sky-200",
-                )}
-              >
-                {solution.group}
-              </Badge>
               {solution.partner && (
-                <Badge className="bg-white/5 text-slate-100 border-white/15">
-                  Partner: {solution.partner}
+                <Badge className="bg-amber-400/20 text-amber-50 border-amber-200/40">
+                  {solution.partner}
                 </Badge>
               )}
+              <Badge variant="category">{solution.type.replace(/-/g, " ")}</Badge>
+              <Badge variant="value" className="bg-sky-500/15 text-sky-200 border-white/20">
+                {solution.group === "async" ? "Async" : solution.group}
+              </Badge>
             </div>
+            {solution.partner && (
+              <p className="text-xs text-amber-100/80">
+                Built in partnership with {solution.partner}.
+              </p>
+            )}
           </div>
 
           <div className="flex flex-col items-start gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-slate-200 sm:flex-row sm:items-center sm:gap-4">

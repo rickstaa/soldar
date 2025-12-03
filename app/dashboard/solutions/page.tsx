@@ -12,7 +12,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Plug2,
-  Share,
+  Hammer,
+  Clock3,
 } from "lucide-react";
 import { solutionsRegistry } from "@/data/solutions";
 import { cn } from "@/lib/utils";
@@ -44,8 +45,23 @@ export default function SolutionsPage() {
 
       const haystack = `${solution.title} ${solution.description} ${
         solution.endpoint
-      } ${(solution.tags || []).join(" ")}`.toLowerCase();
+      } ${(solution.tags || []).join(" ")} ${solution.partner ?? ""}`.toLowerCase();
       return freeTextTokens.every((token) => haystack.includes(token));
+    });
+
+    const priority = (solution: (typeof solutionsRegistry)[number]) => {
+      const status = solution.status ?? "available";
+      const isAvailable = status === "available";
+      const hasPartner = Boolean(solution.partner);
+      if (isAvailable && !hasPartner) return 0;
+      if (isAvailable && hasPartner) return 1;
+      return 2;
+    };
+    const sorted = [...filtered].sort((a, b) => {
+      const pa = priority(a);
+      const pb = priority(b);
+      if (pa !== pb) return pa - pb;
+      return a.title.localeCompare(b.title);
     });
 
     const pageSize = 6;
@@ -53,9 +69,9 @@ export default function SolutionsPage() {
     const end = start + pageSize;
 
     return {
-      filteredSolutions: filtered,
-      paginatedSolutions: filtered.slice(start, end),
-      totalPages: Math.max(1, Math.ceil(filtered.length / pageSize)),
+      filteredSolutions: sorted,
+      paginatedSolutions: sorted.slice(start, end),
+      totalPages: Math.max(1, Math.ceil(sorted.length / pageSize)),
     };
   }, [page, query]);
 
@@ -65,7 +81,7 @@ export default function SolutionsPage() {
     }
   }, [page, totalPages]);
 
-  const handleGroupFilter = (group: "realtime" | "sidecar" | "partner") => {
+  const handleGroupFilter = (group: "realtime" | "async" | "other") => {
     setQuery((prev) => {
       const tokens = prev.split(/\s+/).filter(Boolean);
       const groups = tokens.filter((token) => token.startsWith("group:"));
@@ -132,15 +148,15 @@ export default function SolutionsPage() {
         <div>
           <h1 className="text-2xl font-semibold text-white">Solutions</h1>
           <p className="text-sm text-slate-300">
-            Ready-to-use endpoints you can call directly or combine into
-            multi-step flows in the builder.
+            Ready-to-use endpoints you can call directly or combine into workflows in the Builder.
           </p>
         </div>
         <Button
           variant="secondary"
-          className="border border-white/10 bg-white/5 text-white hover:bg-white/10"
+          className="border border-white/10 bg-white/5 text-white hover:bg-white/10 mb-1"
         >
-          <Share className="mr-2 h-4 w-4" /> Build with these
+          <Hammer className="mr-2 h-4 w-4" />
+          Open Builder
         </Button>
       </div>
 
@@ -159,29 +175,29 @@ export default function SolutionsPage() {
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search solutions or use group:sidecar"
+            placeholder="Search solutions..."
             className="w-full border border-white/10 bg-white/5 px-3 py-2 text-transparent caret-white shadow-sm shadow-black/10"
           />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300 pt-1">
           <span className="text-[11px] text-slate-400">Try:</span>
-          {["realtime", "sidecar", "partner"].map((group) => {
+          {["realtime", "async"].map((group) => {
             const isActive = query.toLowerCase().includes(`group:${group}`);
             return (
               <button
                 key={group}
                 type="button"
                 onClick={() =>
-                  handleGroupFilter(group as "realtime" | "sidecar" | "partner")
+                  handleGroupFilter(group as "realtime" | "async" | "other")
                 }
                 className={cn(
                   "rounded-full border px-2.5 py-1 transition",
                   isActive
-                    ? "border-sky-400/60 bg-sky-400/15 text-sky-100"
-                    : "border-white/10 bg-white/5 text-slate-200 hover:border-white/20 hover:bg-white/10"
+                    ? "border-sky-400/70 bg-sky-400/20 text-sky-50 shadow-[0_0_0_1px_rgba(56,189,248,0.2)]"
+                    : "border-white/15 bg-white/5 text-slate-200 hover:border-white/25 hover:bg-white/10"
                 )}
               >
-                {group}
+                {group === "async" ? "Async" : "Realtime"}
               </button>
             );
           })}
@@ -190,108 +206,163 @@ export default function SolutionsPage() {
 
       <div className="mt-2 flex flex-1 flex-col">
         <div className="flex-1">
-          <div className="grid content-start items-start gap-x-6 gap-y-5 min-h-[260px] sm:min-h-[320px] lg:min-h-[610px] md:grid-cols-3">
-            {paginatedSolutions.map((solution) => (
-              <Card
-                key={solution.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => router.push(`/dashboard/solutions/${solution.id}`)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
+          <div className="grid content-start items-start gap-x-6 gap-y-5 min-h-[260px] sm:min-h-[320px] lg:min-h-[610px] md:grid-cols-3 md:gap-x-8 md:gap-y-6">
+            {paginatedSolutions.map((solution) => {
+              const isComingSoon =
+                (solution.status ?? "available") === "coming-soon";
+              const groupLabel =
+                solution.group === "async"
+                  ? "Async"
+                  : solution.group === "realtime"
+                    ? "Realtime"
+                    : "other";
+              return (
+                <Card
+                  key={solution.id}
+                  role={isComingSoon ? undefined : "button"}
+                  aria-disabled={isComingSoon}
+                  tabIndex={isComingSoon ? -1 : 0}
+                  onClick={() => {
+                    if (isComingSoon) return;
                     router.push(`/dashboard/solutions/${solution.id}`);
-                  }
-                }}
-                className="flex h-full min-h-[220px] cursor-pointer flex-col overflow-hidden border border-white/10 bg-[#0d111a] text-white shadow-[0_25px_70px_-45px_rgba(0,0,0,0.8)] transition-all duration-200 hover:scale-[1.02] hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400/70"
-              >
-                <div className="flex h-full flex-col space-y-2">
-                  {solution.image && (
-                    <div className="relative overflow-hidden">
-                      <div
-                        className="h-24 w-full"
-                        style={{
-                          backgroundImage: `url(${solution.image})`,
-                          backgroundSize: "cover",
-                          backgroundPosition: "center",
-                        }}
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#0d111a]/35 to-[#0d111a]" />
-                      <div className="absolute bottom-2 left-3 flex flex-wrap gap-2">
-                        <Badge variant="category" className="backdrop-blur">
-                          {solution.type.replace(/-/g, " ")}
-                        </Badge>
-                        {solution.group === "partner" ? (
-                          <Badge
-                            variant="value"
-                            className="backdrop-blur bg-amber-400/20 text-amber-100 border-amber-300/40"
-                          >
-                            partner
-                          </Badge>
-                        ) : (
-                          <Badge variant="category" className="backdrop-blur">
-                            {solution.group}
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      if (isComingSoon) return;
+                      event.preventDefault();
+                      router.push(`/dashboard/solutions/${solution.id}`);
+                    }
+                  }}
+                  className={cn(
+                    "relative flex h-full min-h-[220px] flex-col overflow-hidden border border-white/10 bg-[#0d111a] text-white shadow-[0_25px_70px_-45px_rgba(0,0,0,0.8)] transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400/70",
+                    isComingSoon
+                      ? "cursor-default opacity-90 hover:scale-100 hover:bg-[#0d111a]"
+                      : "cursor-pointer hover:scale-[1.02] hover:bg-white/5"
                   )}
-
-                  <div
-                    className={cn(
-                      "flex flex-1 flex-col gap-1.5 px-3.5 pb-3.5",
-                      solution.image ? "pt-2" : "pt-2.5"
-                    )}
-                  >
-                    {!solution.image && (
-                      <div className="flex flex-wrap gap-2">
-                        <Badge variant="category">
-                          {solution.type.replace(/-/g, " ")}
-                        </Badge>
-                        {solution.group === "partner" ? (
-                          <Badge
-                            variant="value"
-                            className="bg-amber-400/20 text-amber-100 border-amber-300/40"
-                          >
-                            partner
-                          </Badge>
-                        ) : (
-                          <Badge variant="category">{solution.group}</Badge>
-                        )}
+                >
+                  {isComingSoon && (
+                    <>
+                      <div className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-br from-slate-950/35 via-slate-950/45 to-slate-950/65 ring-1 ring-white/8" />
+                      <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-end px-3.5 py-3">
+                        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-slate-900/70 px-3 py-1 text-xs font-medium text-slate-100 shadow-md shadow-black/20">
+                          <Clock3 className="h-3.5 w-3.5" />
+                          Coming soon
+                        </span>
+                      </div>
+                    </>
+                  )}
+                  <div className="flex h-full flex-col space-y-1.5">
+                    {solution.image && (
+                      <div className="relative overflow-hidden">
+                        <div
+                          className="h-24 w-full"
+                          style={{
+                            backgroundImage: `url(${solution.image})`,
+                            backgroundSize: "cover",
+                            backgroundPosition: "center",
+                            filter: isComingSoon ? "brightness(0.88)" : undefined,
+                          }}
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#0d111a]/30 to-[#0d111a]/90" />
+                        <div className="absolute bottom-2 left-3 flex flex-wrap gap-2">
+                          {solution.partner && (
+                            <Badge
+                              variant="value"
+                              className="backdrop-blur bg-amber-400/25 text-amber-50 border-amber-200/40"
+                            >
+                              {solution.partner}
+                            </Badge>
+                          )}
+                          {solution.type !== "other" && (
+                            <Badge variant="category" className="backdrop-blur">
+                              {solution.type.replace(/-/g, " ")}
+                            </Badge>
+                          )}
+                          {groupLabel !== "other" && (
+                            <Badge variant="category" className="backdrop-blur">
+                              {groupLabel}
+                            </Badge>
+                          )}
+                        </div>
                       </div>
                     )}
 
-                    <CardTitle className="text-base">{solution.title}</CardTitle>
+                    <div
+                      className={cn(
+                        "flex flex-1 flex-col gap-1 px-3.5 pb-3",
+                        solution.image ? "pt-1.5" : "pt-2"
+                      )}
+                    >
+                      {!solution.image && (
+                        <div className="flex flex-wrap gap-2">
+                          {solution.partner && (
+                            <Badge className="bg-amber-400/25 text-amber-50 border-amber-200/40">
+                              {solution.partner}
+                            </Badge>
+                          )}
+                          {solution.type !== "other" && (
+                            <Badge variant="category">
+                              {solution.type.replace(/-/g, " ")}
+                            </Badge>
+                          )}
+                          {groupLabel !== "other" && (
+                            <Badge variant="category">{groupLabel}</Badge>
+                          )}
+                        </div>
+                      )}
 
-                    <p className="text-sm leading-snug text-slate-200 line-clamp-2 min-h-[38px]">
-                      {solution.description}
-                    </p>
+                      <CardTitle className="text-base">
+                        {solution.title}
+                      </CardTitle>
 
-                    <div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 font-mono text-[11px] text-slate-100">
-                      {solution.endpoint}
-                    </div>
+                      <p className="text-sm leading-snug text-slate-200 line-clamp-2 min-h-[38px]">
+                        {solution.description}
+                      </p>
 
-                    <div className="mt-auto border-t border-white/5 pt-3">
-                      <Button
-                        type="button"
-                        size="sm"
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-white hover:-translate-y-[1px] hover:border-white/30 hover:bg-white/15 hover:shadow-[0_14px_40px_-30px_rgba(56,189,248,0.4)]"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          router.push(`/dashboard/solutions/${solution.id}`);
-                        }}
-                      >
-                        <Plug2 className="h-4 w-4" />
-                        Open playground
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </Button>
+                      <div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 font-mono text-[11px] text-slate-100">
+                        {solution.endpoint}
+                      </div>
+
+                      <div className="mt-auto border-t border-white/5 pt-3">
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={isComingSoon}
+                          className={cn(
+                            "inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-white",
+                            isComingSoon
+                              ? "cursor-not-allowed opacity-75"
+                              : "hover:-translate-y-[1px] hover:border-white/30 hover:bg-white/15 hover:shadow-[0_14px_40px_-30px_rgba(56,189,248,0.4)]"
+                          )}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            if (isComingSoon) return;
+                            router.push(`/dashboard/solutions/${solution.id}`);
+                          }}
+                        >
+                          {isComingSoon ? (
+                            <>
+                              <Clock3 className="h-4 w-4" />
+                              Coming soon
+                            </>
+                          ) : (
+                            <>
+                              <Plug2 className="h-4 w-4" />
+                              Open playground
+                              <ArrowRight className="h-3.5 w-3.5" />
+                            </>
+                          )}
+                        </Button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </Card>
-            ))}
+                </Card>
+              );
+            })}
 
-            {Array.from({ length: Math.max(0, 6 - paginatedSolutions.length) }).map((_, index) => (
+            {Array.from({
+              length: Math.max(0, 6 - paginatedSolutions.length),
+            }).map((_, index) => (
               <div
                 key={`ghost-${index}`}
                 className="hidden min-h-[220px] md:block"
@@ -308,17 +379,17 @@ export default function SolutionsPage() {
           </div>
         </div>
 
-        <div className="pt-4 pb-3 md:mt-1 md:pt-8 md:pb-7 flex items-center justify-center gap-3 px-1 text-sm text-slate-200">
+        <div className="pt-4 pb-3 md:mt-1 md:pt-8 md:pb-7 flex items-center justify-center gap-4 px-1 text-sm text-slate-200">
           <button
             type="button"
             aria-label="Previous page"
             onClick={() => setPage((prev) => Math.max(1, prev - 1))}
             disabled={page === 1}
-            className="rounded-md border border-white/10 bg-white/5 p-2 transition hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-white/5"
+            className="rounded-md border border-white/15 bg-white/5 p-2 transition hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-white/5"
           >
             <ChevronLeft className="h-4 w-4 text-slate-200" />
           </button>
-          <span className="text-sm text-slate-300">
+          <span className="mx-3 text-sm text-slate-300">
             {page} / {totalPages}
           </span>
           <button
@@ -326,7 +397,7 @@ export default function SolutionsPage() {
             aria-label="Next page"
             onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
             disabled={page === totalPages || filteredSolutions.length === 0}
-            className="rounded-md border border-white/10 bg-white/5 p-2 transition hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-white/5"
+            className="rounded-md border border-white/15 bg-white/5 p-2 transition hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-white/5"
           >
             <ChevronRight className="h-4 w-4 text-slate-200" />
           </button>

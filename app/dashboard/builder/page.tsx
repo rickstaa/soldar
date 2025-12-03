@@ -26,7 +26,7 @@ type SolutionNodeData = {
   type: string;
 };
 
-const solutionPalette = ["transcription", "audio-enhancement", "video-understanding", "llm-sidecar"] as const;
+const solutionPalette = ["transcription", "audio-enhancement", "video-understanding", "llm"] as const;
 
 const solutionNodes: Node<SolutionNodeData>[] = solutionPalette
   .map((id, index) => {
@@ -70,8 +70,8 @@ const baseEdges: Edge[] = [
   { id: "e-ingest-audio", source: "ingest", target: "audio-enhancement", animated: true },
   { id: "e-audio-transcription", source: "audio-enhancement", target: "transcription", animated: true },
   { id: "e-transcription-video", source: "transcription", target: "video-understanding", animated: true },
-  { id: "e-video-llm", source: "video-understanding", target: "llm-sidecar", animated: true },
-  { id: "e-llm-delivery", source: "llm-sidecar", target: "delivery", animated: true },
+  { id: "e-video-llm", source: "video-understanding", target: "llm", animated: true },
+  { id: "e-llm-delivery", source: "llm", target: "delivery", animated: true },
 ];
 
 const allowedEdgeIds = new Set(baseNodes.map((node) => node.id));

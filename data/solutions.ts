@@ -4,9 +4,10 @@ export type SolutionEntry = {
   description: string;
   endpoint: string;
   type: "audio-to-text" | "video-to-text" | "audio-to-audio" | "video-to-audio" | "video-to-video" | "text-to-image" | "other";
-  group: "realtime" | "sidecar" | "partner";
+  group: "realtime" | "async" | "other";
   tags?: string[];
   image?: string; // Can be a local /public path or full URL
+  status?: "available" | "coming-soon";
   navFeatured?: boolean;
   heroFeatured?: boolean;
   listed?: boolean;
@@ -23,6 +24,7 @@ export const solutionsRegistry: SolutionEntry[] = [
     type: "audio-to-text",
     group: "realtime",
     tags: ["realtime", "low-latency"],
+    status: "coming-soon",
     navFeatured: false,
     heroFeatured: true,
     listed: true,
@@ -36,6 +38,7 @@ export const solutionsRegistry: SolutionEntry[] = [
     type: "video-to-text",
     group: "realtime",
     tags: ["embeddings", "shots"],
+    status: "coming-soon",
     navFeatured: true,
     navOrder: 3,
     heroFeatured: true,
@@ -50,6 +53,7 @@ export const solutionsRegistry: SolutionEntry[] = [
     type: "audio-to-audio",
     group: "realtime",
     tags: ["denoise", "gain"],
+    status: "coming-soon",
     navFeatured: false,
     listed: true,
     image: "https://cdn.pixabay.com/video/2020/04/25/37169-412292855_tiny.jpg",
@@ -61,7 +65,9 @@ export const solutionsRegistry: SolutionEntry[] = [
     endpoint: "/api/solutions/transcoding",
     type: "video-to-video",
     group: "realtime",
+    partner: "Frameworks",
     tags: ["multi-format", "streaming"],
+    status: "coming-soon",
     navFeatured: true,
     navOrder: 1,
     listed: false,
@@ -75,6 +81,7 @@ export const solutionsRegistry: SolutionEntry[] = [
     type: "audio-to-text",
     group: "realtime",
     tags: ["embeddings", "events"],
+    status: "coming-soon",
     navFeatured: true,
     navOrder: 4,
     listed: false,
@@ -86,22 +93,24 @@ export const solutionsRegistry: SolutionEntry[] = [
     description: "Filters, overlays, and generative effects.",
     endpoint: "/api/solutions/video-augmentation",
     type: "video-to-video",
-    group: "partner",
+    group: "realtime",
     partner: "Daydream",
     tags: ["filters", "effects"],
+    status: "coming-soon",
     navFeatured: true,
     navOrder: 5,
     listed: false,
     image: "https://clips.t3.storage.dev/assets/1763493977479-6ccffce6.png",
   },
   {
-    id: "llm-sidecar",
+    id: "llm",
     title: "LLM synthesis & prompts",
     description: "Batch summarization, prompting, and task orchestration for augmenting real-time outputs.",
     endpoint: "/api/solutions/llm",
     type: "other",
-    group: "sidecar",
+    group: "async",
     tags: ["llm", "batch", "summaries"],
+    status: "available",
     navFeatured: false,
     listed: true,
     image: "https://news.mit.edu/sites/default/files/styles/news_article__image_gallery/public/images/202502/MIT-Semantic-Hub-01_0.jpg?itok=hS_bdkWr",
@@ -117,4 +126,18 @@ export const navSolutions = solutionsRegistry
     return a.title.localeCompare(b.title);
   });
 export const heroSolutions = solutionsRegistry.filter((item) => item.heroFeatured);
-export const listedSolutions = solutionsRegistry.filter((item) => item.listed);
+export const listedSolutions = solutionsRegistry
+  .filter((item) => item.listed)
+  .sort((a, b) => {
+    const bucket = (s: SolutionEntry) => {
+      const isAvailable = (s.status ?? "available") === "available";
+      const hasPartner = Boolean(s.partner);
+      if (isAvailable && !hasPartner) return 0;
+      if (isAvailable && hasPartner) return 1;
+      return 2; // coming-soon any
+    };
+    const ra = bucket(a);
+    const rb = bucket(b);
+    if (ra !== rb) return ra - rb;
+    return a.title.localeCompare(b.title);
+  });

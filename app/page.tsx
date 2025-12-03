@@ -37,12 +37,12 @@ const featureRows: FeatureItem[] = [
   },
 ];
 
-const pricingSolutions = {
-  "live-transcription": { label: "Live transcription", multiplier: 1 },
-  "video-understanding": { label: "Video understanding", multiplier: 2 },
-  "video-augmentation": { label: "Video augmentation", multiplier: 3 },
-  "audio-enhancement": { label: "Audio enhancement", multiplier: 1 },
-  "llm-sidecar": { label: "LLM sidecar", multiplier: 0.5 },
+const pricingMultipliers: Record<string, number> = {
+  transcription: 1,
+  "video-understanding": 2,
+  "video-augmentation": 3,
+  "audio-enhancement": 1,
+  "llm-sidecar": 0.5,
 };
 
 const BASE_RATE = 0.08; // placeholder rate per 1,000 stream-seconds
@@ -274,7 +274,7 @@ function BuilderSection() {
             Visually solder blocks into flows that handle ingest, understanding, enhancement, and delivery.
           </p>
           <ul className="space-y-2 text-sm text-slate-300">
-            <li>• Drag-and-drop real-time and sidecar blocks.</li>
+            <li>• Drag-and-drop real-time and async blocks.</li>
             <li>• Inspect intermediate frames, waveforms, and tokens.</li>
             <li>• Mix live processing with batch summaries and prompts.</li>
             <li>• Deploy flows that auto-scale with your traffic.</li>
@@ -296,7 +296,7 @@ function BuilderSection() {
                 <Connector />
                 <BlockCard label="Audio transcription" detail="Diarization + language ID" accent="violet" />
                 <Connector />
-                <BlockCard label="LLM sidecar" detail="Summaries + prompts" accent="amber" />
+                <BlockCard label="LLM async" detail="Summaries + prompts" accent="amber" />
                 <Connector />
                 <BlockCard label="Delivery" detail="Webhooks + storage" />
               </div>
@@ -360,17 +360,29 @@ function PricingSection() {
 }
 
 function PricingEstimatorWidget() {
-  const [solution, setSolution] = useState<keyof typeof pricingSolutions>("live-transcription");
+  const pricingOptions = useMemo(
+    () =>
+      listedSolutions.map((s) => ({
+        id: s.id,
+        label: s.title,
+        multiplier: pricingMultipliers[s.id] ?? 1,
+      })),
+    []
+  );
+
+  const [solution, setSolution] = useState(pricingOptions[0]?.id ?? "");
   const [streams, setStreams] = useState(10);
   const [hoursPerDay, setHoursPerDay] = useState(4);
 
   const estimate = useMemo(() => {
     const monthlySeconds = streams * hoursPerDay * 3600 * 30;
     const usageDisplay = monthlySeconds.toLocaleString();
-    const cost = (monthlySeconds / 1000) * BASE_RATE * pricingSolutions[solution].multiplier;
+    const selectedMultiplier =
+      pricingOptions.find((opt) => opt.id === solution)?.multiplier ?? 1;
+    const cost = (monthlySeconds / 1000) * BASE_RATE * selectedMultiplier;
     const costDisplay = cost.toFixed(2);
     return { usageDisplay, costDisplay };
-  }, [hoursPerDay, solution, streams]);
+  }, [hoursPerDay, pricingOptions, solution, streams]);
 
   return (
     <div className="mx-auto max-w-xl space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5 shadow-lg shadow-black/30">
@@ -386,12 +398,12 @@ function PricingEstimatorWidget() {
           <label className="text-xs uppercase tracking-wide text-slate-400">Solution</label>
           <select
             value={solution}
-            onChange={(e) => setSolution(e.target.value as keyof typeof pricingSolutions)}
+            onChange={(e) => setSolution(e.target.value)}
             className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white shadow-inner shadow-black/10 focus:outline-none focus:ring-2 focus:ring-sky-400/70"
           >
-            {Object.entries(pricingSolutions).map(([key, value]) => (
-              <option key={key} value={key} className="bg-[#0b0f15] text-white">
-                {value.label}
+            {pricingOptions.map((opt) => (
+              <option key={opt.id} value={opt.id} className="bg-[#0b0f15] text-white">
+                {opt.label}
               </option>
             ))}
           </select>
@@ -448,7 +460,7 @@ function FooterSection() {
           <div className="space-y-3 lg:max-w-sm">
             <Logo />
             <p className="text-sm text-slate-400 max-w-sm">
-              Real-time media infrastructure: ready-to-use blocks for video, audio, and sidecar AI.
+              Real-time media infrastructure: ready-to-use blocks for video, audio, and async AI.
             </p>
             <div className="flex items-center gap-3 text-slate-300">
               <a
