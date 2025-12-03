@@ -30,7 +30,7 @@ type MobileLink =
 
 function DesktopNav() {
   const navItemClass =
-    "inline-flex h-9 items-center rounded-full px-3 text-sm font-medium text-slate-100 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent";
+    "inline-flex h-9 items-center rounded-full px-3 text-sm font-medium text-slate-100 transition hover:bg-white/10 hover:text-white select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent";
 
   return (
     <nav className="hidden flex-1 items-center justify-center lg:flex">
@@ -106,14 +106,14 @@ function DesktopActions() {
         asChild
         variant="ghost"
         size="sm"
-        className="h-8 px-2.5 text-slate-100 hover:bg-white/10 hover:text-white"
+        className="h-8 px-2.5 text-slate-100 hover:bg-white/10 hover:text-white select-none"
       >
         <Link href="/auth?mode=login">Log in</Link>
       </Button>
       <Button
         asChild
         size="sm"
-        className="group relative h-8 overflow-hidden rounded-full border border-sky-300/50 bg-sky-500/10 px-3 text-sky-50 shadow-md shadow-sky-500/10 transition-colors duration-200 hover:bg-gradient-to-r hover:from-sky-400 hover:to-blue-500 hover:text-slate-950"
+        className="group relative h-8 overflow-hidden rounded-full border border-sky-300/50 bg-sky-500/10 px-3 text-sky-50 shadow-md shadow-sky-500/10 transition-colors duration-200 hover:bg-gradient-to-r hover:from-sky-400 hover:to-blue-500 hover:text-slate-950 select-none"
       >
         <Link href="/auth?mode=signup" className="flex items-center gap-1">
           <span className="text-xs font-semibold sm:text-sm">Sign up</span>
@@ -161,7 +161,7 @@ function MobileDrawer({ open, shown, mobileLinks, expandedSection, onToggleSecti
             <Logo
               size={28}
               className="cursor-pointer"
-              markClassName="transition-transform duration-200 group-hover:scale-120"
+              markClassName="transition-transform duration-200 group-hover:scale-120 select-none"
               glowClassName="animate-pulse"
             />
           </button>
@@ -369,7 +369,7 @@ export function HeaderBar() {
             <Logo
               size={28}
               className="cursor-pointer"
-              markClassName="transition-transform duration-200 group-hover:scale-120"
+              markClassName="transition-transform duration-200 group-hover:scale-120 select-none"
               glowClassName="animate-pulse"
             />
           </button>
@@ -381,7 +381,7 @@ export function HeaderBar() {
             <button
               type="button"
               onClick={() => setMobileOpenState(!mobileOpen)}
-              className="inline-flex h-10 w-10 items-center justify-center text-slate-100 transition hover:scale-105"
+              className="inline-flex h-10 w-10 items-center justify-center text-slate-100 transition hover:scale-105 select-none"
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
             >
               <span className="relative block h-5 w-5">

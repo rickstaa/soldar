@@ -11,11 +11,13 @@ type Vec2 = { x: number; y: number };
 
 export function HeroSection() {
   const [parallax, setParallax] = useState<Vec2>({ x: 0, y: 0 });
-  const [mouse, setMouse] = useState<{ x: number; y: number; active: boolean }>({
-    x: 0.5,
-    y: 0.5,
-    active: false,
-  });
+  const [mouse, setMouse] = useState<{ x: number; y: number; active: boolean }>(
+    {
+      x: 0.5,
+      y: 0.5,
+      active: false,
+    }
+  );
   const [isDragging, setIsDragging] = useState(false);
   const parallaxTargetRef = useRef<Vec2>({ x: 0, y: 0 });
   const parallaxCurrentRef = useRef<Vec2>({ x: 0, y: 0 });
@@ -29,7 +31,9 @@ export function HeroSection() {
   const updatePointerRef = (e: React.PointerEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const normX = (e.clientX - rect.left) / rect.width;
-    const normY = (e.clientY - rect.top - GRID_TOP_OFFSET) / Math.max(1, rect.height - GRID_TOP_OFFSET);
+    const normY =
+      (e.clientY - rect.top - GRID_TOP_OFFSET) /
+      Math.max(1, rect.height - GRID_TOP_OFFSET);
     const inBounds = normX >= 0 && normX <= 1 && normY >= 0 && normY <= 1;
     pointerRef.current = { x: normX, y: normY, active: inBounds };
   };
@@ -70,7 +74,10 @@ export function HeroSection() {
       parallaxCurrentRef.current = next;
 
       setParallax((prev) => {
-        if (Math.abs(next.x - prev.x) < 0.01 && Math.abs(next.y - prev.y) < 0.01) {
+        if (
+          Math.abs(next.x - prev.x) < 0.01 &&
+          Math.abs(next.y - prev.y) < 0.01
+        ) {
           return prev;
         }
         return next;
@@ -81,13 +88,14 @@ export function HeroSection() {
 
     parallaxFrameRef.current = requestAnimationFrame(tick);
     return () => {
-      if (parallaxFrameRef.current) cancelAnimationFrame(parallaxFrameRef.current);
+      if (parallaxFrameRef.current)
+        cancelAnimationFrame(parallaxFrameRef.current);
     };
   }, []);
 
   return (
     <section
-      className="relative isolate min-h-screen overflow-hidden pb-32 pt-16 sm:pt-18 md:pt-20"
+      className="relative isolate min-h-screen overflow-hidden pt-24 pb-36 sm:pt-32 sm:pb-44"
       onPointerDown={(e) => {
         setIsDragging(true);
         updatePointerRef(e);
@@ -113,34 +121,41 @@ export function HeroSection() {
       </div>
 
       <div
-        className="relative z-10 mx-auto mt-14 sm:mt-18 md:mt-22 flex max-w-6xl flex-col items-center gap-10 px-4 text-center will-change-transform"
+        className="relative z-10 mx-auto mt-10 sm:mt-12 md:mt-14 flex max-w-6xl flex-col items-center gap-10 px-4 text-center will-change-transform"
         style={{
-          transform: `translate3d(${parallax.x * 0.35}px, ${parallax.y * 0.35}px, 0)`,
+          transform: `translate3d(${parallax.x * 0.35}px, ${
+            parallax.y * 0.35
+          }px, 0)`,
         }}
       >
         <div className="space-y-4 sm:space-y-5">
-          <h1 className="text-[44px] font-semibold leading-tight text-white sm:text-[52px] md:text-[64px] lg:text-[68px]">
-          <span className="block">Composable AI blocks</span>
-            <span className="block text-sky-100">
-              for{" "}
-              <span className="font-bold text-sky-300">real-time media</span>
-            </span>
-          </h1>
-          <p className="mx-auto max-w-3xl text-lg text-slate-300 sm:text-xl">
-            Solder ready-to-use video and audio blocks into real-time applications that auto-scale on a resilient decentralized network.
-          </p>
+          <div className="relative flex flex-col items-center">
+            <div className="pointer-events-none absolute -inset-x-10 -inset-y-4 z-0 bg-[radial-gradient(circle_at_center,rgba(8,12,20,0.22),transparent_65%)]" />
+            <h1 className="relative z-10 select-none text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.1] text-white">
+              <span className="block">Composable AI blocks</span>
+              <span className="block text-sky-100">
+                for{" "}
+                <span className="font-bold text-sky-300">real-time media</span>
+              </span>
+            </h1>
+            <p className="relative z-10 select-none mt-6 max-w-2xl text-center text-base sm:text-lg text-slate-300/90 leading-relaxed">
+              Solder ready-to-use video and audio AI blocks into real-time media
+              applications that auto-scale across a resilient decentralized GPU
+              network.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-col items-center gap-3 sm:flex-row sm:gap-4">
           <Button
             asChild
-            className="group h-10 rounded-full bg-sky-500 px-5 text-white shadow-md shadow-sky-500/20 transition-all duration-200 hover:scale-[1.01] hover:bg-slate-100 hover:text-slate-900 hover:shadow-lg hover:shadow-sky-400/20 focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#05070f]"
+            className="select-none group h-10 rounded-full bg-sky-500 px-5 text-white shadow-md shadow-sky-500/20 transition-all duration-200 hover:scale-[1.01] hover:bg-slate-100 hover:text-slate-900 hover:shadow-lg hover:shadow-sky-400/20 focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#05070f]"
           >
             <Link href="/auth?mode=signup">Get started</Link>
           </Button>
           <Button
             variant="ghost"
-            className="h-10 rounded-full border border-white/12 bg-white/5 px-5 text-slate-100 shadow-sm transition hover:border-white/25 hover:bg-white/10 hover:text-white"
+            className="select-none h-10 rounded-full border border-white/12 bg-white/5 px-5 text-slate-100 shadow-sm transition hover:border-white/25 hover:bg-white/10 hover:text-white"
           >
             Talk to us
           </Button>
@@ -159,7 +174,6 @@ function HeroBackground({
   mouse: { x: number; y: number; active: boolean };
   pointerRef: React.MutableRefObject<{ x: number; y: number; active: boolean }>;
 }) {
-
   const parallaxRef = useRef(parallax);
   const mouseRef = useRef(mouse);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -181,11 +195,13 @@ function HeroBackground({
       .map((word) => word[0])
       .join("")
       .slice(0, 2)
-      .toUpperCase(),
+      .toUpperCase()
   );
   const hoverIndexRef = useRef<number | null>(null);
   const labelAlphaRef = useRef(0);
-  const labelAnchorsRef = useRef<Array<{ x: number; y: number; offset: number }>>([]);
+  const labelAnchorsRef = useRef<
+    Array<{ x: number; y: number; offset: number }>
+  >([]);
   const settingsRef = useRef({
     minSize: 0.04,
     maxSize: 0.1,
@@ -261,7 +277,8 @@ function HeroBackground({
         ...(() => {
           const dir = Math.random() * Math.PI * 2;
           const speed =
-            settingsRef.current.speedBase + Math.random() * settingsRef.current.speedRange;
+            settingsRef.current.speedBase +
+            Math.random() * settingsRef.current.speedRange;
           return {
             vx: Math.cos(dir) * speed,
             vy: Math.sin(dir) * speed,
@@ -270,13 +287,18 @@ function HeroBackground({
         })(),
         size:
           settingsRef.current.minSize +
-          Math.random() * (settingsRef.current.maxSize - settingsRef.current.minSize),
+          Math.random() *
+            (settingsRef.current.maxSize - settingsRef.current.minSize),
         angle: Math.random() * Math.PI * 2,
         spin: (Math.random() - 0.5) * 0.004,
         capabilityIdx: capIdx,
       }));
       hoverIndexRef.current = null;
-      labelAnchorsRef.current = blocksRef.current.map(() => ({ x: 0, y: 0, offset: 12 }));
+      labelAnchorsRef.current = blocksRef.current.map(() => ({
+        x: 0,
+        y: 0,
+        offset: 12,
+      }));
     };
 
     resize();
@@ -299,7 +321,7 @@ function HeroBackground({
         anchor: { x: number; y: number; offset: number },
         text: string,
         alpha: number,
-        clampToView = true,
+        clampToView = true
       ) => {
         const paddingX = 10;
         const paddingY = 6;
@@ -312,13 +334,21 @@ function HeroBackground({
         const labelHeight = lineHeight + paddingY * 2;
 
         const rawX = anchor.x - labelWidth / 2;
-        const bgX = clampToView ? Math.max(8, Math.min(width - labelWidth - 8, rawX)) : rawX;
+        const bgX = clampToView
+          ? Math.max(8, Math.min(width - labelWidth - 8, rawX))
+          : rawX;
         const rawY = anchor.y + anchor.offset;
         const bgY = clampToView
           ? Math.min(height - labelHeight - 8, Math.max(8, rawY))
           : rawY;
 
-        const drawRoundedRect = (x: number, y: number, w: number, h: number, r: number) => {
+        const drawRoundedRect = (
+          x: number,
+          y: number,
+          w: number,
+          h: number,
+          r: number
+        ) => {
           ctx.beginPath();
           ctx.moveTo(x + r, y);
           ctx.lineTo(x + w - r, y);
@@ -367,7 +397,8 @@ function HeroBackground({
       })();
       hoverIndexRef.current = hoverIdx;
       const targetLabelAlpha = hoverIdx != null ? 1 : 0;
-      labelAlphaRef.current += (targetLabelAlpha - labelAlphaRef.current) * 0.08;
+      labelAlphaRef.current +=
+        (targetLabelAlpha - labelAlphaRef.current) * 0.08;
 
       blocksRef.current.forEach((b, idx) => {
         const mag = Math.max(0.00001, Math.sqrt(b.vx * b.vx + b.vy * b.vy));
@@ -452,12 +483,14 @@ function HeroBackground({
       ctx.strokeStyle = "rgba(120, 195, 255, 0.18)";
       ctx.lineWidth = 1.3;
       const rawPulse = 0.9 + 0.18 * Math.sin(ts * 0.0015);
-      const pulse =
-        reduceMotionRef.current ? 1 : Math.max(0.65, Math.min(1, rawPulse));
+      const pulse = reduceMotionRef.current
+        ? 1
+        : Math.max(0.65, Math.min(1, rawPulse));
       for (let i = 0; i < blocksRef.current.length; i++) {
         const a = blocksRef.current[i];
         const ax = a.x * width + parallaxRef.current.x;
-        const ay = topOffset + a.y * (height - topOffset) + parallaxRef.current.y;
+        const ay =
+          topOffset + a.y * (height - topOffset) + parallaxRef.current.y;
 
         const neighbors = blocksRef.current
           .map((b, idx) => {
@@ -467,7 +500,10 @@ function HeroBackground({
             const dist = Math.sqrt(dx * dx + dy * dy);
             return { b, dist };
           })
-          .filter((v): v is { b: (typeof blocksRef.current)[number]; dist: number } => !!v)
+          .filter(
+            (v): v is { b: (typeof blocksRef.current)[number]; dist: number } =>
+              !!v
+          )
           .sort((p, q) => p.dist - q.dist)
           .slice(0, 3);
 
@@ -477,7 +513,8 @@ function HeroBackground({
           const alpha = Math.max(0, 1 - dist / maxDist) * 0.22 * pulse;
           ctx.strokeStyle = `rgba(120, 195, 255, ${alpha})`;
           const bx = b.x * width + parallaxRef.current.x;
-          const by = topOffset + b.y * (height - topOffset) + parallaxRef.current.y;
+          const by =
+            topOffset + b.y * (height - topOffset) + parallaxRef.current.y;
           ctx.beginPath();
           ctx.moveTo(ax, ay);
           ctx.lineTo(bx, by);
@@ -491,7 +528,10 @@ function HeroBackground({
         ctx.save();
         const offsetX = parallaxRef.current.x;
         const offsetY = parallaxRef.current.y;
-        ctx.translate(b.x * width + offsetX, topOffset + b.y * (height - topOffset) + offsetY);
+        ctx.translate(
+          b.x * width + offsetX,
+          topOffset + b.y * (height - topOffset) + offsetY
+        );
         ctx.rotate(b.angle);
 
         const size = b.size * Math.min(width, height);
@@ -530,8 +570,13 @@ function HeroBackground({
 
         const capIdx = b.capabilityIdx;
         // simple painter's algorithm: sort faces by average Y in pseudo-depth space
-        const faceFill = colorWithAlpha(capIdx, 0.40);
-        const faces: Array<{ poly: { x: number; y: number }[]; fill: string; depth: number; name: string }> = [
+        const faceFill = colorWithAlpha(capIdx, 0.4);
+        const faces: Array<{
+          poly: { x: number; y: number }[];
+          fill: string;
+          depth: number;
+          name: string;
+        }> = [
           { name: "left", poly: left, fill: faceFill, depth: 0 },
           { name: "right", poly: right, fill: faceFill, depth: 0 },
           { name: "top", poly: topFace, fill: faceFill, depth: 0 },
@@ -550,15 +595,22 @@ function HeroBackground({
 
         // initials on front face
         const frontFaceCenter = frontFace.reduce(
-          (acc, p) => ({ x: acc.x + p.x / frontFace.length, y: acc.y + p.y / frontFace.length }),
-          { x: 0, y: 0 },
+          (acc, p) => ({
+            x: acc.x + p.x / frontFace.length,
+            y: acc.y + p.y / frontFace.length,
+          }),
+          { x: 0, y: 0 }
         );
         ctx.save();
         ctx.fillStyle = "rgba(245, 250, 255, 0.9)";
         ctx.font = "600 10px 'Inter', system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(initials[capIdx] || "", frontFaceCenter.x, frontFaceCenter.y);
+        ctx.fillText(
+          initials[capIdx] || "",
+          frontFaceCenter.x,
+          frontFaceCenter.y
+        );
         ctx.restore();
 
         // edge accents
@@ -576,8 +628,17 @@ function HeroBackground({
 
         // label anchor based on projected cube bounds
         const toGlobal = (pt: { x: number; y: number }) => ({
-          x: pt.x * Math.cos(b.angle) - pt.y * Math.sin(b.angle) + b.x * width + parallaxRef.current.x,
-          y: pt.x * Math.sin(b.angle) + pt.y * Math.cos(b.angle) + topOffset + b.y * (height - topOffset) + parallaxRef.current.y,
+          x:
+            pt.x * Math.cos(b.angle) -
+            pt.y * Math.sin(b.angle) +
+            b.x * width +
+            parallaxRef.current.x,
+          y:
+            pt.x * Math.sin(b.angle) +
+            pt.y * Math.cos(b.angle) +
+            topOffset +
+            b.y * (height - topOffset) +
+            parallaxRef.current.y,
         });
         const frontGlobal = front.map(toGlobal);
         const backGlobal = back.map(toGlobal);
@@ -586,17 +647,24 @@ function HeroBackground({
         const anchorX = (Math.min(...xs) + Math.max(...xs)) / 2;
         const anchorY = Math.max(...ys);
         const labelOffset = Math.max(12, size * 0.25);
-        labelAnchorsRef.current[idx] = { x: anchorX, y: anchorY, offset: labelOffset };
+        labelAnchorsRef.current[idx] = {
+          x: anchorX,
+          y: anchorY,
+          offset: labelOffset,
+        };
 
         ctx.restore();
       });
 
-      const forceLabels = typeof window !== "undefined" && window.innerWidth < 768;
+      const forceLabels =
+        typeof window !== "undefined" && window.innerWidth < 768;
       if (forceLabels) {
         blocksRef.current.forEach((b, idx) => {
-          const anchor =
-            labelAnchorsRef.current[idx] ??
-            { x: b.x * width, y: topOffset + b.y * (height - topOffset), offset: 12 };
+          const anchor = labelAnchorsRef.current[idx] ?? {
+            x: b.x * width,
+            y: topOffset + b.y * (height - topOffset),
+            offset: 12,
+          };
           const text = (capabilities[b.capabilityIdx] || capabilities[0]).name;
           drawLabel(anchor, text, 0.9, false);
         });
@@ -605,11 +673,14 @@ function HeroBackground({
       if (hoverIndexRef.current != null && labelAlphaRef.current > 0.01) {
         const target = blocksRef.current[hoverIndexRef.current];
         if (target) {
-          const anchor =
-            labelAnchorsRef.current[hoverIndexRef.current] ??
-            { x: target.x * width, y: topOffset + target.y * (height - topOffset), offset: 12 };
+          const anchor = labelAnchorsRef.current[hoverIndexRef.current] ?? {
+            x: target.x * width,
+            y: topOffset + target.y * (height - topOffset),
+            offset: 12,
+          };
           const alpha = labelAlphaRef.current;
-          const text = (capabilities[target.capabilityIdx] || capabilities[0]).name;
+          const text = (capabilities[target.capabilityIdx] || capabilities[0])
+            .name;
           drawLabel(anchor, text, alpha);
         }
       }
