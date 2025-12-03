@@ -263,21 +263,37 @@ export default function DashboardLayout({
           <div className="flex items-center justify-between border-b border-white/5 px-4 py-4 lg:hidden">
             <button
               type="button"
-              onClick={() => setIsMobileOpen(true)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white shadow-[0_10px_30px_-25px_rgba(0,0,0,0.8)]"
-              aria-label="Open navigation"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
-            <div className="text-right">
-              <p className="text-xs uppercase tracking-[0.22em] text-slate-400">Soldar</p>
-              <p className="text-sm font-semibold text-white">Realtime AI</p>
-            </div>
+          onClick={() => setIsMobileOpen(true)}
+          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white shadow-[0_10px_30px_-25px_rgba(0,0,0,0.8)]"
+          aria-label="Open navigation"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+        <Link
+          href="/"
+          className="group flex items-center gap-3 rounded-xl px-1 py-1 transition hover:text-white"
+          aria-label="Back to main site"
+        >
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 text-white shadow-inner shadow-black/20 transition duration-200 group-hover:scale-105">
+            <Image
+              src="/cube.png"
+              alt="Soldar"
+              width={20}
+              height={20}
+              priority
+              className="transition-transform duration-200 group-hover:scale-110"
+            />
           </div>
-          <main className="flex-1 px-4 py-6 sm:px-6 lg:px-10">
-            {isBuilder ? (
-              <div className="h-full w-full">{children}</div>
-            ) : (
+          <div className="leading-tight text-left">
+            <p className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Soldar</p>
+            <p className="text-sm font-semibold text-white">Dashboard</p>
+          </div>
+        </Link>
+      </div>
+      <main className="flex-1 px-4 py-6 sm:px-6 lg:px-10">
+        {isBuilder ? (
+          <div className="h-full w-full">{children}</div>
+        ) : (
               <div className="mx-auto w-full max-w-6xl space-y-6">{children}</div>
             )}
           </main>
