@@ -130,7 +130,10 @@ export default function DashboardLayout({
               <div className="space-y-1">
                 {section.items.map((item) => {
                   const Icon = item.icon;
-                  const isActive = pathname === item.href;
+                  const isOverview = item.href === "/dashboard";
+                  const isActive = isOverview
+                    ? pathname === item.href
+                    : pathname === item.href || pathname.startsWith(`${item.href}/`);
                   return (
                     <Link
                       key={item.title}
