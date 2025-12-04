@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type React from "react";
 
 import { HeroSection } from "@/components/hero";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { listedSolutions } from "@/data/solutions";
+import { listedSolutions, solutionsRegistry } from "@/data/solutions";
 import { Card, CardTitle } from "@/components/ui/shad-card";
 import { FaGithub, FaLinkedinIn, FaXTwitter } from "react-icons/fa6";
 import { Logo } from "@/components/logo";
@@ -69,8 +70,8 @@ function WhySoldarSection() {
 
   return (
     <section
-      id="why-soldar"
-      className="relative border-t border-white/5 bg-gradient-to-b from-[#050816] via-[#050816] to-[#020617] py-28"
+      id="why-livepeer"
+      className="relative bg-gradient-to-b from-[#050816] via-[#050816] to-[#020617] py-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0a0f1c]/95 shadow-[0_40px_140px_-80px_rgba(0,0,0,1)] ring-1 ring-white/5">
@@ -131,8 +132,15 @@ function WhySoldarSection() {
 }
 
 function SolutionsSection() {
-  const homepageSolutions = useMemo(() => listedSolutions.slice(0, 6), []);
+  const homepageSolutions = useMemo(() => solutionsRegistry, []);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
+
+  const visibleIndexes = useMemo(() => {
+    if (homepageSolutions.length === 0) return [];
+    const visibleCount = Math.min(3, homepageSolutions.length);
+    return Array.from({ length: visibleCount }, (_, offset) => (currentIndex + offset) % homepageSolutions.length);
+  }, [currentIndex, homepageSolutions.length]);
 
   const next = () => {
     setCurrentIndex((prev) => (prev + 1) % homepageSolutions.length);
@@ -144,99 +152,124 @@ function SolutionsSection() {
 
   useEffect(() => {
     const id = setInterval(() => {
-      if (typeof window !== "undefined" && window.innerWidth < 768 && homepageSolutions.length > 1) {
-        next();
+      if (homepageSolutions.length > 1) {
+        setCurrentIndex((prev) => (prev + 1) % homepageSolutions.length);
       }
-    }, 4000);
+    }, 6000);
     return () => clearInterval(id);
   }, [homepageSolutions.length]);
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    setTouchStartX(e.touches[0].clientX);
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (touchStartX == null) return;
+    const deltaX = e.changedTouches[0].clientX - touchStartX;
+    const threshold = 40;
+
+    if (Math.abs(deltaX) > threshold) {
+      if (deltaX < 0) {
+        next();
+      } else {
+        prev();
+      }
+    }
+
+    setTouchStartX(null);
+  };
 
   return (
     <section
       id="solutions"
-      className="relative border-t border-white/5 bg-[#05070d] py-28"
+      className="relative bg-[#E8ECF3] py-24"
     >
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-10 h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-        <div className="mb-8 flex items-end justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-semibold text-white sm:text-3xl">
-              <span className="bg-gradient-to-r from-sky-300 via-indigo-200 to-pink-200 bg-clip-text text-transparent">
-                Ready-to-use media solutions
-              </span>
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm text-slate-200/90">
-              Call them directly over API or plug them into multi-step flows in the builder.
-            </p>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            className="border border-white/15 bg-white/5 text-slate-100 transition hover:border-white/25 hover:bg-white/10"
-            asChild
-          >
-            <a href="/solutions">View all solutions</a>
-          </Button>
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Solutions</p>
+          <h2 className="mt-2 text-3xl font-semibold leading-tight text-slate-900 sm:text-4xl">
+            Ready-to-use media solutions
+          </h2>
+          <p className="mt-3 max-w-2xl text-sm text-slate-600 sm:text-base">
+            Call them directly over API or plug them into multi-step flows in the builder.
+          </p>
         </div>
+        <Button
+          variant="secondary"
+          size="sm"
+          className="rounded-full border border-slate-200 bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-[0_12px_30px_-18px_rgba(15,23,42,0.6)] transition hover:-translate-y-[1px] hover:bg-slate-800"
+          asChild
+        >
+          <a href="/dashboard/solutions">View all solutions</a>
+        </Button>
+      </div>
 
-        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] px-4 py-10 shadow-[0_40px_140px_-90px_rgba(0,0,0,1)] ring-1 ring-white/5">
-          <div className="pointer-events-none absolute inset-x-6 top-0 h-24 bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.08),transparent_65%)]" />
-          <div className="relative flex items-center justify-center gap-4">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="hidden rounded-full border border-white/10 bg-white/5 text-white hover:border-white/25 hover:bg-white/10 sm:inline-flex"
-            onClick={prev}
-            aria-label="Previous solution"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </Button>
+      <div className="relative mt-8 flex items-center justify-center gap-2 mx-auto max-w-7xl">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="hidden h-9 w-9 items-center justify-center rounded-full border border-slate-200/80 bg-white/90 text-slate-700 shadow-sm transition hover:-translate-y-[1px] hover:bg-white sm:inline-flex"
+          onClick={prev}
+          aria-label="Previous solution"
+        >
+          <ChevronLeft className="h-5 w-5" />
+        </Button>
 
         {homepageSolutions.length > 0 && (
-          <div className="flex w-full max-w-6xl flex-col gap-6 md:flex-row">
-            {[currentIndex, (currentIndex + 1) % homepageSolutions.length].map((idx, position) => (
+          <div
+            className="flex w-full flex-col items-center gap-6 px-2 md:flex-row md:justify-center md:gap-8 md:px-4"
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+          >
+            {visibleIndexes.map((idx, position) => (
               <a
                 key={`${idx}-${position}`}
                 href={`/dashboard/solutions?highlight=${homepageSolutions[idx].id}`}
                 className={cn(
-                  "relative block overflow-hidden rounded-3xl border border-white/10 bg-white/[0.02] shadow-[0_30px_80px_-60px_rgba(0,0,0,1)] transition-transform duration-200 hover:-translate-y-[4px] hover:border-sky-400/60",
-                  "w-full",
-                  position === 1 ? "hidden md:block" : "block",
-                  "h-[240px] sm:h-[260px] md:h-[280px]",
+                  "relative block overflow-hidden rounded-lg border border-white/10 bg-[#050811]/98 shadow-[0_18px_45px_rgba(15,23,42,0.55)] transition-transform duration-200 hover:-translate-y-[6px] hover:shadow-[0_22px_54px_-36px_rgba(15,23,42,0.62)]",
+                  "relative w-full max-w-[460px] md:min-w-[260px] lg:min-w-[300px]",
+                  position === 1 ? "hidden sm:block" : "",
+                  position === 2 ? "hidden lg:block" : "",
+                  "h-[200px] sm:h-[220px] md:h-[240px]",
                 )}
               >
-                <div
-                  className="absolute inset-0 bg-cover bg-center"
-                  style={{ backgroundImage: `url(${homepageSolutions[idx].image})` }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/50 to-black/15" />
+                <div className="relative h-full w-full">
+                  <div
+                    className="absolute inset-0"
+                    style={{ backgroundImage: `url(${homepageSolutions[idx].image})`, backgroundSize: "cover", backgroundPosition: "center" }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/60" />
+                </div>
 
-                <div className="relative flex h-full flex-col justify-between p-6 sm:p-8">
-                  <div className="flex flex-wrap gap-2 text-[11px] uppercase tracking-wide text-slate-200">
-                    <span className="rounded-full bg-black/40 px-2 py-0.5">
+                <div className="absolute inset-0 flex h-full flex-col justify-between p-5 sm:p-8">
+                  <div className="flex flex-wrap gap-2 text-[11px] uppercase tracking-wide text-slate-100">
+                    <span className="rounded-full bg-white/15 px-2 py-0.5 backdrop-blur-sm">
                       {homepageSolutions[idx].type.replace(/-/g, " ")}
                     </span>
                     {homepageSolutions[idx].group && (
-                      <span className="rounded-full bg-black/40 px-2 py-0.5">
+                      <span className="rounded-full bg-white/15 px-2 py-0.5 backdrop-blur-sm">
                         {homepageSolutions[idx].group}
                       </span>
                     )}
+                    <span className="rounded-full border border-amber-200/50 bg-amber-400/20 px-2 py-0.5 text-amber-50 backdrop-blur-sm">
+                      {homepageSolutions[idx].partner ?? "Cloud"}
+                    </span>
                   </div>
 
                   <div className="space-y-2">
-                    <h3 className="text-xl font-semibold text-white sm:text-2xl">
+                    <h3 className="max-w-[90%] text-xl font-semibold leading-tight text-white sm:text-2xl">
                       {homepageSolutions[idx].title}
                     </h3>
-                    <p className="max-w-2xl text-sm text-slate-200 sm:text-base">
+                    <p className="max-w-[90%] text-sm text-slate-200 sm:text-base">
                       {homepageSolutions[idx].description}
                     </p>
                   </div>
 
                   <div className="flex items-center justify-between pt-2 text-xs text-slate-300 sm:text-sm">
-                    <span className="max-w-[70%] truncate font-mono opacity-80">
+                    <span className="max-w-[70%] truncate rounded-md bg-white/10 px-2 py-1 font-mono text-[11px] text-slate-100 backdrop-blur-sm sm:text-xs">
                       {homepageSolutions[idx].endpoint}
                     </span>
-                    <span className="font-medium text-sky-300">View</span>
+                    <span className="font-medium text-sky-200">View</span>
                   </div>
                 </div>
               </a>
@@ -244,35 +277,30 @@ function SolutionsSection() {
           </div>
         )}
 
-          <Button
-            variant="ghost"
-            size="icon"
-            className="hidden rounded-full border border-white/10 bg-white/5 text-white hover:border-white/25 hover:bg-white/10 sm:inline-flex"
-            onClick={next}
-            aria-label="Next solution"
-          >
-            <ChevronRight className="h-5 w-5" />
-          </Button>
-        </div>
-
-        {homepageSolutions.length > 0 && (
-          <div className="mt-6 flex items-center justify-center gap-2">
-            {homepageSolutions.map((_, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => setCurrentIndex(idx)}
-                className={cn(
-                  "h-2 w-2 rounded-full bg-white/20 transition",
-                  currentIndex === idx && "w-4 bg-sky-300",
-                )}
-                aria-label={`Go to slide ${idx + 1}`}
-              />
-            ))}
-          </div>
-        )}
-        </div>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="hidden h-9 w-9 items-center justify-center rounded-full border border-slate-200/80 bg-white/90 text-slate-700 shadow-sm transition hover:-translate-y-[1px] hover:bg-white sm:inline-flex"
+          onClick={next}
+          aria-label="Next solution"
+        >
+          <ChevronRight className="h-5 w-5" />
+        </Button>
       </div>
+
+      {homepageSolutions.length > 0 && (
+        <div className="mt-4 flex items-center justify-center gap-2">
+          {homepageSolutions.map((_, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => setCurrentIndex(idx)}
+              className={cn("h-1.5 rounded-full transition-all", currentIndex === idx ? "w-5 bg-slate-900" : "w-2 bg-slate-400/40")}
+              aria-label={`Go to slide ${idx + 1}`}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 }
