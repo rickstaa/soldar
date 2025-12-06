@@ -119,6 +119,7 @@ export const solutionsRegistry: SolutionEntry[] = [
     group: "async",
     tags: ["llm", "batch", "summaries"],
     status: "available",
+    partner: "Livepeer Cloud",
     navFeatured: false,
     listed: true,
     image: "https://news.mit.edu/sites/default/files/styles/news_article__image_gallery/public/images/202502/MIT-Semantic-Hub-01_0.jpg?itok=hS_bdkWr",

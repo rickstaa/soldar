@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { ArrowUpRight, ChevronDown, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
-import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { navSolutions } from "@/data/solutions";
+import { navLinks } from "@/data/navigation";
+import { siteConfig } from "@/lib/site-config";
+import { cn } from "@/lib/utils";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -17,17 +20,13 @@ import {
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
 
-const navLinks = [
-  { label: "Pricing", href: "#" },
-  { label: "Customers", href: "#" },
-  { label: "Blog", href: "#" },
-  { label: "Docs", href: "#" },
-];
+const DESKTOP_QUERY = "(min-width: 1024px)";
 
 type MobileLink =
   | { label: string; href: string }
   | { label: string; children: typeof navSolutions };
 
+/** Desktop navigation with solutions mega-menu and static links. */
 function DesktopNav() {
   const navItemClass =
     "inline-flex h-9 items-center rounded-full px-3 text-sm font-medium text-slate-100 transition hover:bg-white/10 hover:text-white select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent";
@@ -99,6 +98,7 @@ function DesktopNav() {
   );
 }
 
+/** Right-side auth buttons for desktop view. */
 function DesktopActions() {
   return (
     <div className="hidden items-center gap-2 lg:flex">
@@ -133,6 +133,7 @@ type MobileDrawerProps = {
   onClose: () => void;
 };
 
+/** Full-screen mobile drawer with nested solution links. */
 function MobileDrawer({ open, shown, mobileLinks, expandedSection, onToggleSection, onClose }: MobileDrawerProps) {
   if (!open) return null;
 
@@ -156,7 +157,7 @@ function MobileDrawer({ open, shown, mobileLinks, expandedSection, onToggleSecti
             type="button"
             onClick={() => window.location.reload()}
             className="group flex items-center gap-2 cursor-pointer"
-            aria-label="Reload soldar.io"
+            aria-label={`Reload ${siteConfig.name}`}
           >
             <Logo
               size={28}
@@ -277,6 +278,7 @@ function MobileDrawer({ open, shown, mobileLinks, expandedSection, onToggleSecti
   );
 }
 
+/** Shared shell styling for header container. */
 function HeaderShell({
   children,
   className,
@@ -296,7 +298,9 @@ function HeaderShell({
   );
 }
 
+/** Top-level site header handling desktop and mobile navigation. */
 export function HeaderBar() {
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
   const [drawerVisible, setDrawerVisible] = useState(false);
@@ -304,8 +308,8 @@ export function HeaderBar() {
   const mobileOpenRef = useRef(mobileOpen);
   const closedByBreakpoint = useRef(false);
   const drawerAnimMs = 420;
-   const drawerHideTimer = useRef<number | null>(null);
-  const isDesktop = useMediaQuery("(min-width: 1024px)");
+  const drawerHideTimer = useRef<number | null>(null);
+  const isDesktop = useMediaQuery(DESKTOP_QUERY);
 
   const closeDrawerVisible = useCallback(() => {
     if (drawerHideTimer.current) window.clearTimeout(drawerHideTimer.current);
@@ -362,9 +366,9 @@ export function HeaderBar() {
         <HeaderShell className="md:h-12 md:gap-5 md:px-4 w-full justify-between">
           <button
             type="button"
-            onClick={() => window.location.reload()}
+            onClick={() => router.refresh()}
             className="group flex items-center gap-2 cursor-pointer"
-            aria-label="Reload soldar.io"
+            aria-label={`Reload ${siteConfig.name}`}
           >
             <Logo
               size={28}

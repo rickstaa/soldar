@@ -22,6 +22,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import "@/app/globals.css";
 import { Button } from "@/components/ui/button";
 import { getFirebaseAuth } from "@/lib/firebase";
+import { siteConfig } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
 const navSections = [
@@ -53,14 +54,15 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [authState, setAuthState] = useState<"checking" | "authed" | "redirecting">("checking");
+  const auth = useMemo(() => getFirebaseAuth(), []);
+  const [authState, setAuthState] = useState<"checking" | "authed" | "redirecting">(
+    auth ? "checking" : "redirecting",
+  );
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [mobileState, setMobileState] = useState({ open: false, path: pathname });
 
   useEffect(() => {
-    const auth = getFirebaseAuth();
     if (!auth) {
-      setAuthState("redirecting");
       router.replace("/auth?mode=login");
       return;
     }
@@ -73,12 +75,9 @@ export default function DashboardLayout({
       }
     });
     return () => unsub();
-  }, [router]);
+  }, [auth, router]);
 
-  useEffect(() => {
-    setIsMobileOpen(false);
-  }, [pathname]);
-
+  const isMobileOpen = mobileState.open && mobileState.path === pathname;
   const isBuilder = pathname.startsWith("/dashboard/builder");
 
   const sidebarContent = useMemo(
@@ -105,7 +104,7 @@ export default function DashboardLayout({
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-white shadow-inner shadow-black/20 transition duration-200 group-hover:scale-105">
               <Image
                 src="/cube.png"
-                alt="Soldar"
+                alt={siteConfig.name}
                 width={22}
                 height={22}
                 priority
@@ -113,7 +112,7 @@ export default function DashboardLayout({
               />
             </div>
             <div className="leading-tight">
-              <p className="text-xs uppercase tracking-[0.18em] text-slate-400">Soldar</p>
+              <p className="text-xs uppercase tracking-[0.18em] text-slate-400">{siteConfig.name}</p>
               <p className="text-sm font-semibold text-white">Dashboard</p>
             </div>
           </Link>
@@ -225,7 +224,7 @@ export default function DashboardLayout({
             "fixed inset-0 z-30 bg-black/50 backdrop-blur-sm transition-opacity lg:hidden",
             isMobileOpen ? "opacity-100" : "pointer-events-none opacity-0",
           )}
-          onClick={() => setIsMobileOpen(false)}
+          onClick={() => setMobileState((prev) => ({ ...prev, open: false }))}
         />
         <aside
           className={cn(
@@ -266,7 +265,7 @@ export default function DashboardLayout({
           <div className="flex items-center justify-between border-b border-white/5 px-4 py-4 lg:hidden">
             <button
               type="button"
-          onClick={() => setIsMobileOpen(true)}
+          onClick={() => setMobileState({ open: true, path: pathname })}
           className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white shadow-[0_10px_30px_-25px_rgba(0,0,0,0.8)]"
           aria-label="Open navigation"
         >
@@ -280,7 +279,7 @@ export default function DashboardLayout({
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 text-white shadow-inner shadow-black/20 transition duration-200 group-hover:scale-105">
             <Image
               src="/cube.png"
-              alt="Soldar"
+              alt={siteConfig.name}
               width={20}
               height={20}
               priority
@@ -288,7 +287,7 @@ export default function DashboardLayout({
             />
           </div>
           <div className="leading-tight text-left">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Soldar</p>
+            <p className="text-[11px] uppercase tracking-[0.18em] text-slate-400">{siteConfig.name}</p>
             <p className="text-sm font-semibold text-white">Dashboard</p>
           </div>
         </Link>

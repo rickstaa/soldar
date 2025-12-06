@@ -2,28 +2,18 @@
 
 import Link from "next/link";
 import { useMemo, useState, useEffect } from "react";
-import {
-  Activity,
-  ArrowLeft,
-  ArrowUpRight,
-  CheckCircle2,
-  Clock3,
-  Loader2,
-  Play,
-  Send,
-  Sparkles,
-  Wand2,
-} from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CheckCircle2, Clock3, Loader2, Play, Send, Sparkles, Wand2 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardTitle } from "@/components/ui/shad-card";
-import { solutionsRegistry } from "@/data/solutions";
+import { demoConfig, demoDefaults } from "@/lib/demo-config";
+import { solutionsClient, type SolutionEntry } from "@/lib/solutions-client";
 import { cn } from "@/lib/utils";
 
-type Solution = (typeof solutionsRegistry)[number];
+type Solution = SolutionEntry;
 
 type LogEntry = {
   id: number;
@@ -34,18 +24,43 @@ type LogEntry = {
 
 export const dynamic = "force-dynamic";
 
+/** Solution detail view with async fetch and fallback redirect. */
 export default function SolutionDetailPage() {
   const params = useParams<{ id?: string }>();
   const currentId = params?.id ?? "";
-  const solution = solutionsRegistry.find((item) => item.id === currentId);
+  const [solution, setSolution] = useState<Solution | null>(null);
+  const [loading, setLoading] = useState(true);
   const router = useRouter();
-  const fallbackSolutionId = solutionsRegistry[0]?.id;
+  const fallbackSolutionId = useMemo(() => solutionsClient.all()[0]?.id, []);
 
   useEffect(() => {
-    if (!solution && fallbackSolutionId) {
-      router.replace(`/dashboard/solutions/${fallbackSolutionId}`);
-    }
-  }, [fallbackSolutionId, router, solution]);
+    let cancelled = false;
+    solutionsClient
+      .fetchById(currentId)
+      .then((found) => {
+        if (cancelled) return;
+        if (!found && fallbackSolutionId) {
+          router.replace(`/dashboard/solutions/${fallbackSolutionId}`);
+          return;
+        }
+        setSolution(found ?? null);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [currentId, fallbackSolutionId, router]);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-full flex-col items-center justify-center gap-3 text-white">
+        <Loader2 className="h-6 w-6 animate-spin text-sky-300" />
+        <p className="text-sm uppercase tracking-[0.18em] text-slate-400">Loading solution</p>
+      </div>
+    );
+  }
 
   if (!solution) {
     return (
@@ -70,8 +85,8 @@ export default function SolutionDetailPage() {
 }
 
 function GeneralSolutionPage({ solution }: { solution: Solution }) {
-  const [sourceUrl, setSourceUrl] = useState("rtmp://demo.soldar.io/live/studio-42");
-  const [assetUrl, setAssetUrl] = useState("https://assets.soldar.io/reference/body-mesh.glb");
+  const [sourceUrl, setSourceUrl] = useState(demoDefaults.sourceUrl);
+  const [assetUrl, setAssetUrl] = useState(demoDefaults.assetUrl);
   const [notes, setNotes] = useState("Align subject to rig, keep torsos centered, emit 3D transforms + keyframes.");
   const [status, setStatus] = useState<"idle" | "running" | "complete">("idle");
   const [resultText, setResultText] = useState("Waiting to run. Configure inputs and hit Run demo.");
@@ -88,8 +103,8 @@ function GeneralSolutionPage({ solution }: { solution: Solution }) {
 
   const apiSnippet = useMemo(
     () =>
-      `curl -X POST https://api.soldar.io${solution.endpoint} \\
-  -H "Authorization: Bearer $SOLDAR_API_KEY" \\
+      `curl -X POST ${demoConfig.apiBase}${solution.endpoint} \\
+  -H "Authorization: Bearer $${demoConfig.apiKeyEnvVar}" \\
   -H "Content-Type: application/json" \\
   -d '{
     "ingest_url": "${sourceUrl}",
@@ -118,7 +133,7 @@ function GeneralSolutionPage({ solution }: { solution: Solution }) {
           '    { "id": "1243", "pose": "aligned", "confidence": 0.93 },',
           '    { "id": "1244", "pose": "aligned", "confidence": 0.91 }',
           "  ],",
-          '  "webhook": "https://demo.soldar.io/hooks/mesh-events"',
+          '  "webhook": "${demoDefaults.webhookUrl}"',
           "}",
         ].join("\n"),
       );
@@ -130,8 +145,8 @@ function GeneralSolutionPage({ solution }: { solution: Solution }) {
   };
 
   const resetForm = () => {
-    setSourceUrl("rtmp://demo.soldar.io/live/studio-42");
-    setAssetUrl("https://assets.soldar.io/reference/body-mesh.glb");
+    setSourceUrl(demoDefaults.sourceUrl);
+    setAssetUrl(demoDefaults.assetUrl);
     setNotes("Align subject to rig, keep torsos centered, emit 3D transforms + keyframes.");
     setStatus("idle");
     setResultText("Waiting to run. Configure inputs and hit Run demo.");
@@ -835,7 +850,7 @@ function LlmSolutionPage({ solution }: { solution: Solution }) {
               <div className="rounded-xl border border-white/10 bg-black/15 px-3 py-3">
                 <p className="text-[11px] uppercase tracking-[0.16em] text-slate-400">Streaming</p>
                 <p className="text-sm text-slate-100">Server-sent events</p>
-                <p className="text-xs text-slate-400">Set "stream": true to receive tokens.</p>
+                <p className="text-xs text-slate-400">Set `stream`: true to receive tokens.</p>
               </div>
               <div className="rounded-xl border border-white/10 bg-black/15 px-3 py-3">
                 <p className="text-[11px] uppercase tracking-[0.16em] text-slate-400">Auth</p>

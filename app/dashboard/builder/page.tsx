@@ -17,7 +17,8 @@ import ReactFlow, {
 import "reactflow/dist/style.css";
 import { Button } from "@/components/ui/button";
 import { Plus, Workflow, X, Maximize2, Minimize2 } from "lucide-react";
-import { solutionsRegistry } from "@/data/solutions";
+import { solutionsClient } from "@/lib/solutions-client";
+import { builderTemplates } from "@/data/builder";
 
 type SolutionNodeData = {
   title: string;
@@ -30,7 +31,7 @@ const solutionPalette = ["transcription", "audio-enhancement", "video-understand
 
 const solutionNodes: Node<SolutionNodeData>[] = solutionPalette
   .map((id, index) => {
-    const solution = solutionsRegistry.find((item) => item.id === id);
+    const solution = solutionsClient.findById(id);
     if (!solution) return null;
 
     const row = index % 2;
@@ -98,8 +99,6 @@ function SolutionNode({ data }: NodeProps<SolutionNodeData>) {
   );
 }
 
-const templates = ["Live captions", "Highlights", "Content safety", "RTMP ingest", "Sidecar actions"];
-
 export default function BuilderPage() {
   const [nodes, setNodes, onNodesChange] = useNodesState<SolutionNodeData | { label: string }>(baseNodes);
   const [edges, , onEdgesChange] = useEdgesState(filteredEdges);
@@ -110,7 +109,7 @@ export default function BuilderPage() {
     open: false,
   });
 
-  const libraryBlocks = useMemo(() => solutionsRegistry.slice(0, 8), []);
+  const libraryBlocks = useMemo(() => solutionsClient.all().slice(0, 8), []);
 
   return (
     <ReactFlowProvider>
@@ -142,7 +141,7 @@ type BuilderContentProps = {
   setShowTemplates: (value: boolean) => void;
   contextMenu: { x: number; y: number; open: boolean };
   setContextMenu: React.Dispatch<React.SetStateAction<{ x: number; y: number; open: boolean }>>;
-  libraryBlocks: typeof solutionsRegistry;
+  libraryBlocks: ReturnType<typeof solutionsClient.all>;
 };
 
 function BuilderContent({
@@ -323,7 +322,7 @@ function BuilderContent({
                 </button>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                {templates.map((tpl, index) => (
+                {builderTemplates.map((tpl, index) => (
                   <button
                     key={tpl}
                     type="button"
@@ -332,7 +331,7 @@ function BuilderContent({
                       // Placeholder: hook up to load template flows when available
                       setShowTemplates(false);
                       setContextMenu((prev) => ({ ...prev, open: false }));
-                      setNodes((nds) => nds.map((n, idx) => ({ ...n, position: { ...n.position, x: n.position.x + index } })));
+                      setNodes((nds) => nds.map((n) => ({ ...n, position: { ...n.position, x: n.position.x + index } })));
                     }}
                   >
                     {tpl}

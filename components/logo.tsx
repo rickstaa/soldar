@@ -3,6 +3,7 @@
 import Image from "next/image";
 import type { HTMLAttributes } from "react";
 
+import { siteConfig } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
 /** Props for the LogoMark component. */
@@ -16,7 +17,7 @@ type LogoMarkProps = {
 } & HTMLAttributes<HTMLSpanElement>;
 
 /**
- * Standalone Soldar cube mark (icon-only).
+ * Standalone site cube mark (icon-only).
  * @param className - Extra classes for the wrapper span.
  * @param glowClassName - Extra classes for the glow accent behind the cube.
  * @param size - Optional pixel size of the square mark.
@@ -41,7 +42,7 @@ export function LogoMark({
       />
       <Image
         src="/cube.png"
-        alt="soldar.io logo"
+        alt={`${siteConfig.name} logo`}
         width={size}
         height={size}
         className="relative z-10"
@@ -59,7 +60,7 @@ type LogoTextProps = {
 } & HTMLAttributes<HTMLSpanElement>;
 
 /**
- * Wordmark text for Soldar. Pair with LogoMark when needed.
+ * Wordmark text for the site. Pair with LogoMark when needed.
  * @param textClassName - Extra classes for the text styling.
  * @param className - Extra classes for the wrapper span.
  * @param label - Optional override for the displayed text.
@@ -67,7 +68,7 @@ type LogoTextProps = {
 export function LogoText({
   textClassName,
   className,
-  label = "soldar.io",
+  label = siteConfig.name,
   ...props
 }: LogoTextProps) {
   return (
@@ -99,7 +100,7 @@ type LogoProps = {
 } & HTMLAttributes<HTMLDivElement>;
 
 /**
- * Full Soldar logo (mark + wordmark).
+ * Full site logo (mark + wordmark).
  * @param markClassName - Extra classes for the mark wrapper.
  * @param glowClassName - Extra classes for the glow accent behind the mark.
  * @param textClassName - Extra classes for the wordmark styling.
@@ -113,7 +114,7 @@ export function Logo({
   glowClassName,
   textClassName,
   size = 24,
-  label = "Soldar.io",
+  label = siteConfig.name,
   ...props
 }: LogoProps) {
   return (

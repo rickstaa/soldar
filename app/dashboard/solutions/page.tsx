@@ -7,37 +7,45 @@ import { Card, CardTitle } from "@/components/ui/shad-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import {
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  Plug2,
-  Hammer,
-  Clock3,
-} from "lucide-react";
-import { solutionsRegistry } from "@/data/solutions";
+import { ArrowRight, ChevronLeft, ChevronRight, Plug2, Hammer, Clock3 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { solutionsClient, type SolutionEntry } from "@/lib/solutions-client";
+import { SolutionCardSkeletonGrid } from "@/components/loading/solution-card-skeletons";
 
+/** Solutions listing with search/filter, async data load, and pagination. */
 export default function SolutionsPage() {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
+  const [solutions, setSolutions] = useState<SolutionEntry[]>(() => solutionsClient.listed());
+  const [loading, setLoading] = useState(true);
   const router = useRouter();
 
   useEffect(() => {
-    setPage(1);
-  }, [query]);
+    let cancelled = false;
+    solutionsClient
+      .fetchListed()
+      .then((data) => {
+        if (cancelled) return;
+        setSolutions(data);
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const { filteredSolutions, paginatedSolutions, totalPages } = useMemo(() => {
     const normalizedQuery = query.toLowerCase().trim();
     const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
-    const groupTokens = tokens
-      .filter((token) => token.startsWith("group:"))
-      .map((token) => token.replace("group:", ""));
-    const freeTextTokens = tokens.filter(
-      (token) => !token.startsWith("group:")
-    );
+    const groupTokens = tokens.filter((token) => token.startsWith("group:")).map((token) => token.replace("group:", ""));
+    const freeTextTokens = tokens.filter((token) => !token.startsWith("group:"));
 
-    const filtered = solutionsRegistry.filter((solution) => {
+    const source = solutions;
+    const filtered = source.filter((solution) => {
       if (groupTokens.length > 0 && !groupTokens.includes(solution.group))
         return false;
 
@@ -49,7 +57,7 @@ export default function SolutionsPage() {
       return freeTextTokens.every((token) => haystack.includes(token));
     });
 
-    const priority = (solution: (typeof solutionsRegistry)[number]) => {
+    const priority = (solution: (typeof source)[number]) => {
       const status = solution.status ?? "available";
       const isAvailable = status === "available";
       const hasPartner = Boolean(solution.partner);
@@ -65,21 +73,19 @@ export default function SolutionsPage() {
     });
 
     const pageSize = 6;
-    const start = (page - 1) * pageSize;
+    const totalPages = Math.max(1, Math.ceil(sorted.length / pageSize));
+    const currentPage = Math.min(Math.max(page, 1), totalPages);
+    const start = (currentPage - 1) * pageSize;
     const end = start + pageSize;
 
     return {
       filteredSolutions: sorted,
       paginatedSolutions: sorted.slice(start, end),
-      totalPages: Math.max(1, Math.ceil(sorted.length / pageSize)),
+      totalPages,
     };
-  }, [page, query]);
+  }, [page, query, solutions]);
 
-  useEffect(() => {
-    if (page > totalPages) {
-      setPage(totalPages);
-    }
-  }, [page, totalPages]);
+  const currentPage = Math.min(Math.max(page, 1), totalPages);
 
   const handleGroupFilter = (group: "realtime" | "async" | "other") => {
     setQuery((prev) => {
@@ -174,7 +180,10 @@ export default function SolutionsPage() {
           )}
           <Input
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setPage(1);
+            }}
             placeholder="Search solutions..."
             className="w-full border border-white/10 bg-white/5 px-3 py-2 text-transparent caret-white shadow-sm shadow-black/10"
           />
@@ -206,8 +215,32 @@ export default function SolutionsPage() {
 
       <div className="mt-2 flex flex-1 flex-col">
         <div className="flex-1">
-          <div className="grid content-start items-start gap-x-6 gap-y-5 min-h-[260px] sm:min-h-[320px] lg:min-h-[610px] md:grid-cols-3 md:gap-x-8 md:gap-y-6">
-            {paginatedSolutions.map((solution) => {
+          {loading && (
+            <SolutionCardSkeletonGrid />
+          )}
+
+          {!loading && filteredSolutions.length === 0 && (
+            <div className="mt-2 rounded-2xl border border-dashed border-white/12 bg-white/5 px-6 py-10 text-center">
+              <p className="text-sm font-semibold text-white">No solutions match your filters.</p>
+              <p className="mt-1 text-sm text-slate-300">
+                Clear the search or group filters to see all available solutions.
+              </p>
+              <Button
+                variant="secondary"
+                className="mt-3 border border-white/10 bg-white/10 text-white hover:bg-white/15"
+                onClick={() => {
+                  setQuery("");
+                  setPage(1);
+                }}
+              >
+                Reset filters
+              </Button>
+            </div>
+          )}
+
+          {!loading && filteredSolutions.length > 0 && (
+            <div className="grid content-start items-start gap-x-6 gap-y-5 min-h-[260px] sm:min-h-[320px] lg:min-h-[610px] md:grid-cols-3 md:gap-x-8 md:gap-y-6">
+              {paginatedSolutions.map((solution) => {
               const isComingSoon =
                 (solution.status ?? "available") === "coming-soon";
               const groupLabel =
@@ -377,6 +410,7 @@ export default function SolutionsPage() {
               </div>
             )}
           </div>
+          )}
         </div>
 
         <div className="pt-4 pb-3 md:mt-1 md:pt-8 md:pb-7 flex items-center justify-center gap-4 px-1 text-sm text-slate-200">
@@ -384,19 +418,19 @@ export default function SolutionsPage() {
             type="button"
             aria-label="Previous page"
             onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-            disabled={page === 1}
+            disabled={currentPage === 1}
             className="rounded-md border border-white/15 bg-white/5 p-2 transition hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-white/5"
           >
             <ChevronLeft className="h-4 w-4 text-slate-200" />
           </button>
           <span className="mx-3 text-sm text-slate-300">
-            {page} / {totalPages}
+            {currentPage} / {totalPages}
           </span>
           <button
             type="button"
             aria-label="Next page"
             onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-            disabled={page === totalPages || filteredSolutions.length === 0}
+            disabled={currentPage === totalPages || filteredSolutions.length === 0}
             className="rounded-md border border-white/15 bg-white/5 p-2 transition hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-white/5"
           >
             <ChevronRight className="h-4 w-4 text-slate-200" />

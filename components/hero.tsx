@@ -8,8 +8,33 @@ import { HeaderBar } from "@/components/header";
 
 const GRID_TOP_OFFSET = 46; // header center alignment across breakpoints
 type Vec2 = { x: number; y: number };
+type GridPoint = { x: number; y: number };
+type GridPointMap = Record<string, GridPoint>;
 
-export function HeroSection() {
+const capabilities = [
+  { key: "transcoding", name: "Transcoding" },
+  { key: "audio-transcription", name: "Audio transcription" },
+  { key: "video-understanding", name: "Video understanding" },
+  { key: "audio-understanding", name: "Audio understanding" },
+  { key: "video-augmentation", name: "Video augmentation" },
+  { key: "video-enhancement", name: "Video enhancement" },
+  { key: "content-moderation", name: "Content moderation" },
+];
+const hueFor = (idx: number) => (210 + idx * 24) % 360;
+const colorWithAlpha = (idx: number, alpha: number) =>
+  `hsla(${hueFor(idx)}, 80%, 65%, ${alpha})`;
+const initials = capabilities.map((c) =>
+  c.name
+    .split(" ")
+    .map((word) => word[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase()
+);
+
+export const heroCapabilities = capabilities;
+
+export function useHeroInteraction() {
   const [parallax, setParallax] = useState<Vec2>({ x: 0, y: 0 });
   const [mouse, setMouse] = useState<{ x: number; y: number; active: boolean }>(
     {
@@ -88,27 +113,41 @@ export function HeroSection() {
 
     parallaxFrameRef.current = requestAnimationFrame(tick);
     return () => {
-      if (parallaxFrameRef.current)
+      if (parallaxFrameRef.current) {
         cancelAnimationFrame(parallaxFrameRef.current);
+      }
     };
   }, []);
 
-  return (
-    <section
-      className="relative isolate min-h-screen overflow-hidden pt-24 pb-36 sm:pt-32 sm:pb-44"
-      onPointerDown={(e) => {
+  return {
+    parallax,
+    mouse,
+    pointerRef,
+    handlers: {
+      onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
         setIsDragging(true);
         updatePointerRef(e);
         handlePointerPosition(e);
-      }}
-      onPointerMove={(e) => {
+      },
+      onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
         updatePointerRef(e);
         if (isDragging) {
           handlePointerPosition(e);
         }
-      }}
-      onPointerUp={handlePointerUp}
-      onPointerLeave={handlePointerUp}
+      },
+      onPointerUp: handlePointerUp,
+      onPointerLeave: handlePointerUp,
+    },
+  };
+}
+
+export function HeroSection() {
+  const { parallax, mouse, pointerRef, handlers } = useHeroInteraction();
+
+  return (
+    <section
+      className="relative isolate min-h-screen overflow-hidden pt-24 pb-36 sm:pt-32 sm:pb-44"
+      {...handlers}
     >
       <HeroBackground
         parallax={parallax}
@@ -165,7 +204,7 @@ export function HeroSection() {
   );
 }
 
-function HeroBackground({
+export function HeroBackground({
   parallax,
   mouse,
   pointerRef,
@@ -177,26 +216,6 @@ function HeroBackground({
   const parallaxRef = useRef(parallax);
   const mouseRef = useRef(mouse);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const capabilities = [
-    { key: "transcoding", name: "Transcoding" },
-    { key: "audio-transcription", name: "Audio transcription" },
-    { key: "video-understanding", name: "Video understanding" },
-    { key: "audio-understanding", name: "Audio understanding" },
-    { key: "video-augmentation", name: "Video augmentation" },
-    { key: "video-enhancement", name: "Video enhancement" },
-    { key: "content-moderation", name: "Content moderation" },
-  ];
-  const hueFor = (idx: number) => (210 + idx * 24) % 360;
-  const colorWithAlpha = (idx: number, alpha: number) =>
-    `hsla(${hueFor(idx)}, 80%, 65%, ${alpha})`;
-  const initials = capabilities.map((c) =>
-    c.name
-      .split(" ")
-      .map((word) => word[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase()
-  );
   const hoverIndexRef = useRef<number | null>(null);
   const labelAlphaRef = useRef(0);
   const labelAnchorsRef = useRef<
@@ -306,6 +325,7 @@ function HeroBackground({
     let raf: number;
 
     const draw = (ts: number) => {
+      const gridPoints: GridPointMap = {};
       const { width, height } = canvas;
       const topOffset = GRID_TOP_OFFSET;
       ctx.clearRect(0, 0, width, height);
@@ -445,8 +465,7 @@ function HeroBackground({
           }
 
           // Save deformed grid point
-          (window as any)._grid = (window as any)._grid || [];
-          (window as any)._grid[i + "," + j] = { x: gx, y: gy };
+          gridPoints[i + "," + j] = { x: gx, y: gy };
         }
       }
 
@@ -457,7 +476,7 @@ function HeroBackground({
       for (let i = 0; i <= gridX; i++) {
         ctx.beginPath();
         for (let j = 0; j <= gridY; j++) {
-          const pt = (window as any)._grid[i + "," + j];
+          const pt = gridPoints[i + "," + j];
           const px = pt.x * width;
           const py = topOffset + pt.y * (height - topOffset);
           if (j === 0) ctx.moveTo(px, py);
@@ -468,7 +487,7 @@ function HeroBackground({
       for (let j = 0; j <= gridY; j++) {
         ctx.beginPath();
         for (let i = 0; i <= gridX; i++) {
-          const pt = (window as any)._grid[i + "," + j];
+          const pt = gridPoints[i + "," + j];
           const px = pt.x * width;
           const py = topOffset + pt.y * (height - topOffset);
           if (i === 0) ctx.moveTo(px, py);
@@ -699,7 +718,7 @@ function HeroBackground({
       window.removeEventListener("resize", handleResize);
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [pointerRef]);
 
   return (
     <div

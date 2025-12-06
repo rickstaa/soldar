@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { siteConfig } from "@/lib/site-config";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -13,9 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "soldar: Realtime AI Media Blocks",
-  description:
-    "Composable media primitives for ingest, understanding, enhancement, and delivery—built for realtime AI-powered video and audio.",
+  title: `${siteConfig.name}: ${siteConfig.tagline}`,
+  description: siteConfig.description,
 };
 
 export default function RootLayout({
