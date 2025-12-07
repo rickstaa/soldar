@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 export function SolutionCardSkeletonGrid({ count = 6 }: { count?: number }) {
   return (

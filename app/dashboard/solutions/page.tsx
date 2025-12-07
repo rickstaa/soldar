@@ -3,14 +3,14 @@
 import { JSX } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Card, CardTitle } from "@/components/ui/shad-card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import { Card, CardTitle } from "@/components/ui/ShadCard";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Badge } from "@/components/ui/Badge";
 import { ArrowRight, ChevronLeft, ChevronRight, Plug2, Hammer, Clock3 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { solutionsClient, type SolutionEntry } from "@/lib/solutions-client";
-import { SolutionCardSkeletonGrid } from "@/components/loading/solution-card-skeletons";
+import { SolutionCardSkeletonGrid } from "@/components/loading/SolutionCardSkeletons";
 
 /** Solutions listing with search/filter, async data load, and pagination. */
 export default function SolutionsPage() {

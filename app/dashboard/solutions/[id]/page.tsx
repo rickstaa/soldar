@@ -5,10 +5,10 @@ import { useMemo, useState, useEffect } from "react";
 import { ArrowLeft, ArrowUpRight, CheckCircle2, Clock3, Loader2, Play, Send, Sparkles, Wand2 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardTitle } from "@/components/ui/shad-card";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Card, CardTitle } from "@/components/ui/ShadCard";
 import { demoConfig, demoDefaults } from "@/lib/demo-config";
 import { solutionsClient, type SolutionEntry } from "@/lib/solutions-client";
 import { cn } from "@/lib/utils";

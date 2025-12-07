@@ -1,5 +1,5 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/shad-card";
-import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/ShadCard";
+import { Button } from "@/components/ui/Button";
 import { RefreshCw } from "lucide-react";
 
 export default function MonitoringPage() {

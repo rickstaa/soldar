@@ -15,7 +15,7 @@ import ReactFlow, {
   useNodesState,
 } from "reactflow";
 import "reactflow/dist/style.css";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/Button";
 import { Plus, Workflow, X, Maximize2, Minimize2 } from "lucide-react";
 import { solutionsClient } from "@/lib/solutions-client";
 import { builderTemplates } from "@/data/builder";

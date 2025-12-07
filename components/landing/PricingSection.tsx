@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 
-import { Input } from "@/components/ui/input";
+import { Input } from "@/components/ui/Input";
 import { pricingConfig } from "@/data/landing";
 import { listedSolutions } from "@/data/solutions";
 

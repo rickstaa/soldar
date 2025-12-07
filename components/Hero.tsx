@@ -3,8 +3,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
-import { HeaderBar } from "@/components/header";
+import { Button } from "@/components/ui/Button";
+import { HeaderBar } from "@/components/Header";
 
 const GRID_TOP_OFFSET = 46; // header center alignment across breakpoints
 type Vec2 = { x: number; y: number };

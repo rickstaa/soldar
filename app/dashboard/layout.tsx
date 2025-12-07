@@ -20,7 +20,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { onAuthStateChanged } from "firebase/auth";
 
 import "@/app/globals.css";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/Button";
 import { getFirebaseAuth } from "@/lib/firebase";
 import { siteConfig } from "@/lib/site-config";
 import { cn } from "@/lib/utils";

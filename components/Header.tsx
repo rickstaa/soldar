@@ -5,8 +5,8 @@ import { ArrowUpRight, ChevronDown, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { Button } from "@/components/ui/button";
-import { Logo } from "@/components/logo";
+import { Button } from "@/components/ui/Button";
+import { Logo } from "@/components/Logo";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { navSolutions } from "@/data/solutions";
 import { navLinks } from "@/data/navigation";
@@ -18,7 +18,7 @@ import {
   NavigationMenuItem,
   NavigationMenuLink,
   NavigationMenuTrigger,
-} from "@/components/ui/navigation-menu";
+} from "@/components/ui/NavigationMenu";
 
 const DESKTOP_QUERY = "(min-width: 1024px)";
 

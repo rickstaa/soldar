@@ -1,6 +1,6 @@
 import { FaGithub, FaLinkedinIn, FaXTwitter } from "react-icons/fa6";
 
-import { Logo } from "@/components/logo";
+import { Logo } from "@/components/Logo";
 import { footerLinks, socialLinks } from "@/data/footer";
 import { siteConfig } from "@/lib/site-config";
 
