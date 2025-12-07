@@ -7,4 +7,5 @@ export const siteConfig = {
     enabled: true,
     href: "https://github.com/soldarlabs/soldar-io",
   },
+  poweredByLivepeer: true,
 };

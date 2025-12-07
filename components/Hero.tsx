@@ -2,9 +2,11 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 import { Button } from "@/components/ui/Button";
 import { HeaderBar } from "@/components/Header";
+import { siteConfig } from "@/lib/site-config";
 
 const GRID_TOP_OFFSET = 46; // header center alignment across breakpoints
 type Vec2 = { x: number; y: number };
@@ -143,6 +145,7 @@ export function useHeroInteraction() {
 
 export function HeroSection() {
   const { parallax, mouse, pointerRef, handlers } = useHeroInteraction();
+  const showLivepeer = siteConfig.poweredByLivepeer;
 
   return (
     <section
@@ -200,6 +203,29 @@ export function HeroSection() {
           </Button>
         </div>
       </div>
+      {showLivepeer ? (
+        <div className="absolute bottom-6 left-6 flex items-center gap-2 rounded-full bg-white/5 border border-white/10 backdrop-blur px-3 py-1.5 text-xs text-slate-300 shadow-[0_4px_12px_-4px_rgba(0,0,0,0.4)]">
+          <Image
+            src="/livepeer-symbol-light.svg"
+            alt="Livepeer"
+            width={14}
+            height={14}
+            className="h-3.5 w-3.5 opacity-90"
+            priority
+          />
+          <span>
+            Powered by{" "}
+            <a
+              href="https://livepeer.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#00EB88] font-medium underline-offset-2 hover:underline"
+            >
+              Livepeer
+            </a>
+          </span>
+        </div>
+      ) : null}
     </section>
   );
 }
