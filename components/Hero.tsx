@@ -204,7 +204,7 @@ export function HeroSection() {
         </div>
       </div>
       {showLivepeer ? (
-        <div className="absolute bottom-6 left-6 flex items-center gap-2 rounded-full bg-white/5 border border-white/10 backdrop-blur px-3 py-1.5 text-xs text-slate-300 shadow-[0_4px_12px_-4px_rgba(0,0,0,0.4)]">
+        <div className="absolute bottom-6 left-6 flex select-none items-center gap-2 rounded-full bg-white/5 border border-white/10 backdrop-blur px-3 py-1.5 text-xs text-slate-300 shadow-[0_4px_12px_-4px_rgba(0,0,0,0.4)]">
           <Image
             src="/livepeer-symbol-light.svg"
             alt="Livepeer"
@@ -219,7 +219,7 @@ export function HeroSection() {
               href="https://livepeer.org"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#00EB88] font-medium underline-offset-2 hover:underline"
+              className="select-none text-[#00EB88] font-medium underline-offset-2 hover:underline"
             >
               Livepeer
             </a>
