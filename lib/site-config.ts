@@ -4,7 +4,7 @@ export const siteConfig = {
   description:
     "Example app showcasing composable media primitives for ingest, understanding, enhancement, and delivery—built for realtime AI-powered video and audio.",
   githubCorner: {
-    enabled: true,
+    enabled: false,
     href: "https://github.com/soldarlabs/soldar-io",
   },
   poweredByLivepeer: true,
