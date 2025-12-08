@@ -24,6 +24,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { getFirebaseAuth, getFirebaseConfigStatus, getGoogleProvider } from "@/lib/firebase";
+import { cn } from "@/lib/utils";
 
 const highlights = [
   {
@@ -46,7 +47,11 @@ const highlights = [
 
 type Mode = "login" | "signup";
 
-function AuthPageInner() {
+type AuthPageInnerProps = {
+  embedded?: boolean;
+};
+
+function AuthPageInner({ embedded = false }: AuthPageInnerProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const initialMode = useMemo<Mode>(() => {
@@ -146,13 +151,27 @@ function AuthPageInner() {
   }, [router]);
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#060811] via-[#060a13] to-[#05060d] text-white">
-      <div className="pointer-events-none absolute inset-0 opacity-80">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(56,189,248,0.12),transparent_35%),radial-gradient(circle_at_80%_10%,rgba(59,130,246,0.14),transparent_30%),radial-gradient(circle_at_50%_70%,rgba(14,165,233,0.14),transparent_35%)]" />
-        <div className="absolute inset-x-0 bottom-0 h-64 bg-[linear-gradient(180deg,rgba(5,6,13,0)_0%,rgba(5,6,13,0.8)_40%,rgba(5,6,13,1)_100%)]" />
-      </div>
+    <div
+      className={cn(
+        "relative overflow-hidden text-white",
+        embedded
+          ? "min-h-[70vh]"
+          : "min-h-screen bg-gradient-to-b from-[#060811] via-[#060a13] to-[#05060d]",
+      )}
+    >
+      {!embedded && (
+        <div className="pointer-events-none absolute inset-0 opacity-80">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(56,189,248,0.12),transparent_35%),radial-gradient(circle_at_80%_10%,rgba(59,130,246,0.14),transparent_30%),radial-gradient(circle_at_50%_70%,rgba(14,165,233,0.14),transparent_35%)]" />
+          <div className="absolute inset-x-0 bottom-0 h-64 bg-[linear-gradient(180deg,rgba(5,6,13,0)_0%,rgba(5,6,13,0.8)_40%,rgba(5,6,13,1)_100%)]" />
+        </div>
+      )}
 
-      <main className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-8 px-4 pb-16 pt-10 sm:px-8 lg:flex-row lg:items-center lg:gap-16 lg:pt-14">
+      <main
+        className={cn(
+          "relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center justify-center gap-8 px-4 pb-16 pt-10 sm:px-8 lg:flex-row lg:items-center lg:justify-center lg:gap-16",
+          embedded ? "min-h-[0]" : "min-h-screen",
+        )}
+      >
         <section className="w-full lg:w-1/2">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-slate-200 shadow-sm shadow-black/20">
             <Sparkles className="h-4 w-4 text-sky-300" />
@@ -347,3 +366,5 @@ export default function AuthPage() {
     </Suspense>
   );
 }
+
+export { AuthPageInner };

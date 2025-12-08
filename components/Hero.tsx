@@ -193,7 +193,7 @@ export function HeroSection() {
             asChild
             className="select-none group h-10 rounded-full bg-sky-500 px-5 text-white shadow-md shadow-sky-500/20 transition-all duration-200 hover:scale-[1.01] hover:bg-slate-100 hover:text-slate-900 hover:shadow-lg hover:shadow-sky-400/20 focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#05070f]"
           >
-            <Link href="/auth?mode=signup">Get started</Link>
+            <Link href="/dashboard?mode=signup">Get started</Link>
           </Button>
           <Button
             variant="ghost"

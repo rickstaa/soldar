@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -15,15 +15,19 @@ import {
   Menu,
   Loader2,
   BookOpen,
+  LogOut,
+  UserRound,
 } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
-import { onAuthStateChanged } from "firebase/auth";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 
 import "@/app/globals.css";
 import { Button } from "@/components/ui/Button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/Tooltip";
 import { getFirebaseAuth } from "@/lib/firebase";
 import { siteConfig } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
+import { AuthPageInner } from "@/app/auth/page";
 
 const navSections = [
   {
@@ -47,30 +51,40 @@ const navSections = [
   },
 ];
 
-export default function DashboardLayout({
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#070c16]" />}>
+      <DashboardLayoutInner>{children}</DashboardLayoutInner>
+    </Suspense>
+  );
+}
+
+function DashboardLayoutInner({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const auth = useMemo(() => getFirebaseAuth(), []);
-  const [authState, setAuthState] = useState<"checking" | "authed" | "redirecting">(
-    auth ? "checking" : "redirecting",
-  );
+  const [authState, setAuthState] = useState<"checking" | "authed" | "guest">(auth ? "checking" : "guest");
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [mobileState, setMobileState] = useState({ open: false, path: pathname });
 
   useEffect(() => {
     if (!auth) {
-      router.replace("/auth?mode=login");
+      setCurrentUser(null);
+      setAuthState("guest");
       return;
     }
     const unsub = onAuthStateChanged(auth, (user) => {
       if (!user) {
-        setAuthState("redirecting");
-        router.replace("/auth?mode=login");
+        setCurrentUser(null);
+        setAuthState("guest");
       } else {
+        setCurrentUser(user);
         setAuthState("authed");
       }
     });
@@ -79,9 +93,15 @@ export default function DashboardLayout({
 
   const isMobileOpen = mobileState.open && mobileState.path === pathname;
   const isBuilder = pathname.startsWith("/dashboard/builder");
+  const isGuest = authState !== "authed";
+  const gatedTitles = new Set(["Monitoring", "Billing"]);
+  const authMode = searchParams?.get("mode");
+  const showInlineAuth = isGuest && (authMode === "login" || authMode === "signup");
 
-  const sidebarContent = useMemo(
-    () => (
+  const sidebarContent = useMemo(() => {
+    const visibleSections = navSections.filter((section) => section.title !== "Management");
+
+    return (
       <div
         className={cn(
           "flex h-full flex-col py-2",
@@ -119,7 +139,7 @@ export default function DashboardLayout({
         </div>
 
         <nav className={cn(isCollapsed ? "space-y-6" : "space-y-4")}>
-          {navSections.map((section) => (
+          {visibleSections.map((section) => (
             <div key={section.title} className="space-y-2">
               {!isCollapsed && (
                 <p className="px-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
@@ -133,13 +153,23 @@ export default function DashboardLayout({
                   const isActive = isOverview
                     ? pathname === item.href
                     : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                  const isDisabled = isGuest && gatedTitles.has(item.title);
                   return (
                     <Link
                       key={item.title}
                       href={item.href}
+                      aria-disabled={isDisabled}
+                      onClick={(e) => {
+                        if (isDisabled) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                        }
+                      }}
                       className={cn(
                         "group flex items-center gap-3 rounded-xl px-2.5 py-1.5 text-sm font-medium transition",
-                        isActive
+                        isDisabled
+                          ? "text-slate-500 opacity-60 cursor-not-allowed"
+                          : isActive
                           ? "border border-white/10 bg-white/10 text-white shadow-[0_10px_30px_-25px_rgba(0,0,0,0.9)]"
                           : "text-slate-300 hover:bg-white/5 hover:text-white",
                         isCollapsed ? "justify-center" : "justify-start",
@@ -147,7 +177,12 @@ export default function DashboardLayout({
                       aria-current={isActive ? "page" : undefined}
                       aria-label={isCollapsed ? item.title : undefined}
                     >
-                      <Icon className={cn("h-[19px] w-[19px]", isActive ? "text-sky-300" : "text-slate-300")} />
+                      <Icon
+                        className={cn(
+                          "h-[19px] w-[19px]",
+                          isDisabled ? "text-slate-500" : isActive ? "text-sky-300" : "text-slate-300",
+                        )}
+                      />
                       {!isCollapsed && <span className="truncate">{item.title}</span>}
                     </Link>
                   );
@@ -157,9 +192,8 @@ export default function DashboardLayout({
           ))}
         </nav>
       </div>
-    ),
-    [isCollapsed, pathname],
-  );
+    );
+  }, [isCollapsed, isGuest, pathname, currentUser]);
 
   const sidebarDocs = isCollapsed ? (
     <Link
@@ -188,21 +222,15 @@ export default function DashboardLayout({
     </div>
   );
 
-  if (authState !== "authed") {
+  if (authState === "checking") {
     return (
       <div className="relative flex min-h-screen items-center justify-center bg-gradient-to-b from-[#070c16] via-[#050811] to-[#03050a]">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(56,189,248,0.08),transparent_35%),radial-gradient(circle_at_80%_10%,rgba(59,130,246,0.08),transparent_30%),radial-gradient(circle_at_50%_70%,rgba(14,165,233,0.08),transparent_35%)]" />
         <div className="relative flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-white">
           <Loader2 className="h-4 w-4 animate-spin text-sky-300" />
           <div>
-            <p className="text-sm font-semibold">
-              {authState === "redirecting" ? "Redirecting to sign in" : "Loading your dashboard"}
-            </p>
-            <p className="text-xs text-slate-300">
-              {authState === "redirecting"
-                ? "Checking your session and sending you to sign in."
-                : "Verifying your session and fetching workspace data."}
-            </p>
+            <p className="text-sm font-semibold">Loading your dashboard</p>
+            <p className="text-xs text-slate-300">Verifying your session and fetching workspace data.</p>
           </div>
         </div>
       </div>
@@ -234,7 +262,10 @@ export default function DashboardLayout({
         >
           <div className="flex h-full flex-col">
             <div className="flex-1 overflow-y-auto px-0.5">{sidebarContent}</div>
-            <div className="px-2 pb-3">{sidebarDocs}</div>
+            <div className="px-2 pb-3 space-y-3">
+              <div>{sidebarDocs}</div>
+              <SidebarAuthBox user={currentUser} />
+            </div>
           </div>
         </aside>
 
@@ -257,7 +288,76 @@ export default function DashboardLayout({
           </div>
           <div className="flex h-full flex-col">
             <div className="flex-1 overflow-y-auto px-0.5">{sidebarContent}</div>
-            <div className="px-4 pb-4">{sidebarDocs}</div>
+            {isCollapsed ? (
+              <TooltipProvider delayDuration={150}>
+                <div className="flex flex-col items-center gap-2 pb-4">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          currentUser ? router.push("/dashboard/settings") : router.push("/dashboard?mode=login")
+                        }
+                        className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/12 bg-white/8 text-white transition hover:border-white/25 hover:bg-white/12"
+                        aria-label={currentUser ? "Account" : "Sign in"}
+                      >
+                        {currentUser ? (
+                          <span className="text-sm font-semibold">
+                            {currentUser.displayName?.[0] ?? currentUser.email?.[0] ?? "U"}
+                          </span>
+                        ) : (
+                          <UserRound className="h-5 w-5" />
+                        )}
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="right">
+                      {currentUser ? currentUser.displayName || currentUser.email || "Account" : "Sign in"}
+                    </TooltipContent>
+                  </Tooltip>
+
+                  {currentUser ? (
+                    <>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            type="button"
+                            onClick={() => router.push("/dashboard/settings")}
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/12 bg-white/8 text-slate-200 transition hover:border-white/25 hover:bg-white/12 hover:text-white"
+                            aria-label="Settings"
+                          >
+                            <Settings className="h-4 w-4" />
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent side="right">Settings</TooltipContent>
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const auth = getFirebaseAuth();
+                              if (!auth) return;
+                              await signOut(auth);
+                              router.push("/dashboard?mode=login");
+                            }}
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/12 bg-white/8 text-slate-200 transition hover:border-white/25 hover:bg-white/12 hover:text-white"
+                            aria-label="Sign out"
+                          >
+                            <LogOut className="h-4 w-4" />
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent side="right">Sign out</TooltipContent>
+                      </Tooltip>
+                    </>
+                  ) : null}
+                </div>
+              </TooltipProvider>
+            ) : (
+              <div className="px-3 pb-4 space-y-3">
+                <div className={cn(isCollapsed ? "px-0" : "px-1")}>{sidebarDocs}</div>
+                <SidebarAuthBox user={currentUser} />
+              </div>
+            )}
           </div>
         </aside>
 
@@ -292,13 +392,91 @@ export default function DashboardLayout({
           </div>
         </Link>
       </div>
-      <main className="flex-1 px-4 py-6 sm:px-6 lg:px-10">
-        {isBuilder ? (
+      <main
+        className={cn(
+          "flex-1 px-4 py-6 sm:px-6 lg:px-10",
+          showInlineAuth && "flex items-center",
+        )}
+      >
+        {showInlineAuth ? (
+          <div className="mx-auto w-full max-w-6xl flex justify-center">
+            <AuthPageInner embedded />
+          </div>
+        ) : isBuilder ? (
           <div className="h-full w-full">{children}</div>
         ) : (
-              <div className="mx-auto w-full max-w-6xl space-y-6">{children}</div>
-            )}
-          </main>
+          <div className="mx-auto w-full max-w-6xl space-y-6">{children}</div>
+        )}
+      </main>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type SidebarAuthBoxProps = {
+  user: User | null;
+};
+
+function SidebarAuthBox({ user }: SidebarAuthBoxProps) {
+  const router = useRouter();
+  const auth = useMemo(() => getFirebaseAuth(), []);
+
+  if (!user) {
+    return (
+          <div className="rounded-2xl border border-white/10 bg-white/5 p-4 shadow-[0_18px_60px_-50px_rgba(0,0,0,0.9)] text-center">
+        <div className="mb-3 flex justify-center">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-white/8 text-slate-200">
+            <UserRound className="h-5 w-5" />
+          </span>
+        </div>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Welcome to Soldar</p>
+        <p className="mt-1 text-sm text-white">
+          Sign in to save workflows and lift rate limits.
+        </p>
+        <button
+          type="button"
+          onClick={() => router.push("/dashboard?mode=login")}
+          className="mt-3 w-full rounded-lg bg-sky-500 px-3 py-2 text-sm font-semibold text-white transition hover:bg-sky-400 cursor-pointer"
+        >
+          Sign in
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-2xl border border-white/10 bg-white/5 p-3 shadow-[0_18px_60px_-50px_rgba(0,0,0,0.9)] flex items-center gap-3">
+      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-500/20 text-sky-200 text-xs font-semibold">
+        {user.displayName?.[0] ?? user.email?.[0] ?? "U"}
+      </div>
+      <div className="flex flex-1 items-center gap-2 min-w-0">
+        <p className="truncate text-sm font-semibold text-white leading-tight">
+          {user.displayName || user.email || "Account"}
+        </p>
+        <div className="ml-auto flex items-center gap-2">
+          <button
+            type="button"
+            title="Settings"
+            onClick={() => router.push("/dashboard/settings")}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/12 bg-white/5 text-slate-200 transition hover:border-white/25 hover:bg-white/10 hover:text-white"
+            aria-label="Account & settings"
+          >
+            <Settings className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            title="Sign out"
+            onClick={async () => {
+              if (!auth) return;
+              await signOut(auth);
+              router.push("/dashboard?mode=login");
+            }}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/12 bg-white/5 text-slate-200 transition hover:border-white/25 hover:bg-white/10 hover:text-white"
+            aria-label="Sign out"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
         </div>
       </div>
     </div>

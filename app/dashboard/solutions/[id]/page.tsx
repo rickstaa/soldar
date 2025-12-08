@@ -827,7 +827,7 @@ function LlmSolutionPage({ solution }: { solution: Solution }) {
                 <div className="rounded-md border border-white/10 bg-white/10 px-4 py-3 text-xs text-slate-300">
                   <div className="flex items-center gap-2 text-slate-200">
                     <Sparkles className="h-4 w-4 text-slate-200" />
-                    <span>Playground requests are free but rate limited; production use needs a bearer token and enough credits.</span>
+                    <span>Playground requests are free but rate limited. Production use needs a bearer token and enough credits.</span>
                   </div>
                 </div>
               </div>

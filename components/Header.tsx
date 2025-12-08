@@ -108,14 +108,14 @@ function DesktopActions() {
         size="sm"
         className="h-8 px-2.5 text-slate-100 hover:bg-white/10 hover:text-white select-none"
       >
-        <Link href="/auth?mode=login">Log in</Link>
+        <Link href="/dashboard?mode=login">Log in</Link>
       </Button>
       <Button
         asChild
         size="sm"
         className="group relative h-8 overflow-hidden rounded-full border border-sky-300/50 bg-sky-500/10 px-3 text-sky-50 shadow-md shadow-sky-500/10 transition-colors duration-200 hover:bg-gradient-to-r hover:from-sky-400 hover:to-blue-500 hover:text-slate-950 select-none"
       >
-        <Link href="/auth?mode=signup" className="flex items-center gap-1">
+        <Link href="/dashboard?mode=signup" className="flex items-center gap-1">
           <span className="text-xs font-semibold sm:text-sm">Sign up</span>
           <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
         </Link>
@@ -189,7 +189,7 @@ function MobileDrawer({ open, shown, mobileLinks, expandedSection, onToggleSecti
             variant="ghost"
             className="h-10 max-w-[240px] flex-1 basis-0 rounded-full border border-white/12 bg-white/5 text-slate-100 hover:border-white/25 hover:bg-white/10"
           >
-            <Link href="/auth?mode=login" onClick={onClose}>
+            <Link href="/dashboard?mode=login" onClick={onClose}>
               Log in
             </Link>
           </Button>
@@ -197,7 +197,7 @@ function MobileDrawer({ open, shown, mobileLinks, expandedSection, onToggleSecti
             asChild
             className="group h-10 max-w-[240px] flex-1 basis-0 rounded-full border border-sky-300/50 bg-gradient-to-r from-sky-400/80 to-cyan-500/85 text-slate-950 shadow-lg shadow-sky-500/20 transition hover:from-sky-300 hover:to-cyan-400"
           >
-            <Link href="/auth?mode=signup" onClick={onClose} className="flex flex-1 items-center justify-center gap-2">
+            <Link href="/dashboard?mode=signup" onClick={onClose} className="flex flex-1 items-center justify-center gap-2">
               <span className="flex-1 text-sm font-semibold">Start building</span>
               <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
