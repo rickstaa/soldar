@@ -150,9 +150,11 @@ function DashboardLayoutInner({
                 {section.items.map((item) => {
                   const Icon = item.icon;
                   const isOverview = item.href === "/dashboard";
-                  const isActive = isOverview
-                    ? pathname === item.href
-                    : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                  const isActive =
+                    !isGuest &&
+                    (isOverview
+                      ? pathname === item.href
+                      : pathname === item.href || pathname.startsWith(`${item.href}/`));
                   const isDisabled = isGuest && gatedTitles.has(item.title);
                   return (
                     <Link
