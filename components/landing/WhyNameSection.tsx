@@ -2,71 +2,92 @@
 
 import { useState } from "react";
 
-import { featureItems } from "@/data/landing";
 import { siteConfig } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
 export function WhyNameSection() {
-  const [openItem, setOpenItem] = useState<string | null>(featureItems[0]?.id ?? null);
+  const features = [
+    {
+      id: "realtime",
+      title: "Real-time media native",
+      blurb: "Purpose-built for live video, audio, and real-time generative workloads where latency is critical.",
+    },
+    {
+      id: "blocks",
+      title: "Blocks, not black boxes",
+      blurb: "Compose real-time workflows from models, LLMs, and processors — deployable directly to the network.",
+    },
+    {
+      id: "autoscaling",
+      title: "Autoscaling without reservations",
+      blurb: "Scale GPU capacity instantly based on demand. No reservations, no idle cost, no over-provisioning.",
+    },
+    {
+      id: "decentralized",
+      title: "Decentralized & resilient",
+      blurb: "Distributed GPU infrastructure designed to keep real-time pipelines online, even during failures or spikes.",
+    },
+  ];
+
+  const [activeFeatureId, setActiveFeatureId] = useState<string>("realtime");
 
   return (
-    <section
-      id="why-name-io"
-      className="relative bg-gradient-to-b from-[#050816] via-[#050816] to-[#020617] py-28"
-    >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0a0f1c]/95 shadow-[0_40px_140px_-80px_rgba(0,0,0,1)] ring-1 ring-white/5">
-          <div className="pointer-events-none absolute inset-x-6 top-6 h-32 rounded-full bg-[radial-gradient(circle_at_left,rgba(125,211,252,0.12),transparent_55%)] blur-sm" />
-          <div className="flex flex-col gap-12 px-6 py-12 sm:px-10 lg:flex-row lg:items-start lg:py-16">
-            <div className="relative space-y-5 lg:w-[38%]">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-sky-400/80">
-                Why {siteConfig.name}
-              </p>
-              <h2 className="text-3xl font-semibold text-white sm:text-4xl lg:text-[2.6rem]">
-                Example infra designed for real-time AI media.
-              </h2>
-              <p className="max-w-md text-base text-slate-200/90 sm:text-lg">
-                Built for live video and audio, not generic batch jobs.
-              </p>
-            </div>
+    <section id="why-name-io" className="border-t border-white/5 bg-[#05070f] py-24">
+      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 sm:gap-10 lg:flex-row lg:items-start">
+        <div className="flex-1 max-w-lg lg:pt-1">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sky-300">Why {siteConfig.name}</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+            Infrastructure built for real-time AI media
+          </h2>
+          <p className="mt-3 max-w-md text-sm text-slate-300 sm:text-base">
+            Soldar gives you low-latency primitives for ingest, understanding, enhancement, and delivery without managing
+            GPUs, servers, or bespoke pipelines.
+          </p>
+        </div>
 
-            <div className="lg:w-[62%]">
-              <div className="overflow-hidden rounded-3xl border border-white/8 bg-white/[0.03] shadow-[0_30px_80px_-50px_rgba(0,0,0,1)] divide-y divide-white/5">
-                {featureItems.map((feature) => {
-                  const isOpen = openItem === feature.id;
-                  return (
-                    <div key={feature.id} className="group">
-                      <button
-                        type="button"
-                        onClick={() => setOpenItem(isOpen ? null : feature.id)}
-                        className="flex w-full items-center justify-between gap-3 px-5 py-5 text-left transition-all duration-200 hover:-translate-y-[1px] hover:bg-white/[0.05] sm:px-6 sm:py-6"
-                        aria-expanded={isOpen}
-                      >
-                        <div className="flex flex-1 flex-col gap-1.5">
-                          <h3 className="text-base font-semibold text-white sm:text-lg">{feature.title}</h3>
-                        </div>
-                        <span
-                          className={cn(
-                            "hidden h-1 w-12 rounded-full bg-sky-400/30 transition sm:inline-flex",
-                            isOpen && "bg-sky-400/80",
-                          )}
-                        />
-                      </button>
+        <div className="flex-1 w-full lg:mt-4">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-sky-300">Key advantages</p>
+          <div className="rounded-3xl border border-white/6 bg-white/[0.03] p-2 shadow-[0_18px_55px_rgba(0,0,0,0.7)] lg:px-3 lg:py-3">
+            {features.map((feature) => {
+              const isActive = feature.id === activeFeatureId;
+              return (
+                <button
+                  key={feature.id}
+                  type="button"
+                  onClick={() => setActiveFeatureId(feature.id)}
+                  className={cn(
+                    "group relative flex w-full flex-col items-stretch rounded-2xl px-6 py-4 text-left transition-all duration-300 ease-out sm:flex-row sm:items-center lg:px-7 lg:py-5",
+                    isActive
+                      ? "bg-white/[0.06] shadow-[0_0_25px_rgba(0,180,255,0.15)] border border-sky-300/20"
+                      : "hover:bg-white/[0.03] border border-transparent",
+                  )}
+                >
+                  <div className="flex-1">
+                    <p className={cn("text-base font-semibold", isActive ? "text-white" : "text-slate-100")}>
+                      {feature.title}
+                    </p>
+                    <p
+                      className={cn(
+                        "mt-2 text-sm text-slate-400 transition-all duration-300 ease-out",
+                        isActive ? "opacity-100 max-h-24" : "opacity-0 max-h-0 overflow-hidden",
+                      )}
+                    >
+                      {feature.blurb}
+                    </p>
+                  </div>
+                  <div className="mt-2 flex items-center sm:mt-0 sm:ml-4">
+                    <div className="h-1.5 w-10 overflow-hidden rounded-full bg-sky-500/30">
                       <div
                         className={cn(
-                          "overflow-hidden transition-[max-height] duration-200",
-                          isOpen ? "max-h-32" : "max-h-0",
+                          "h-full rounded-full bg-sky-400 transition-all duration-200",
+                          isActive ? "w-full" : "w-3 opacity-60",
                         )}
-                      >
-                        <div className="px-5 pb-6 pt-0 text-sm text-slate-300 sm:px-6">
-                          {feature.description}
-                        </div>
-                      </div>
+                      />
                     </div>
-                  );
-                })}
-              </div>
-            </div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
