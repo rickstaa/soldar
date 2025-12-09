@@ -55,7 +55,7 @@ export function SolutionsSection() {
   };
 
   return (
-    <section id="solutions" className="relative bg-[#E8ECF3] py-24">
+    <section id="solutions" className="relative border-t border-white/5 bg-[#eef2f7] pt-16 pb-20">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">Solutions</p>
@@ -147,10 +147,10 @@ function SolutionCard({
     <Link
       href={`/dashboard/solutions?highlight=${solution.id}`}
       className={cn(
-        "relative block h-[200px] w-full max-w-[460px] overflow-hidden rounded-lg border border-white/10 bg-[#050811]/98 shadow-[0_18px_45px_rgba(15,23,42,0.55)] transition-transform duration-200 hover:-translate-y-[6px] hover:shadow-[0_22px_54px_-36px_rgba(15,23,42,0.62)] md:min-w-[260px] lg:min-w-[300px]",
+        "relative block h-[240px] w-full max-w-[460px] overflow-hidden rounded-lg border border-white/10 bg-[#050811]/98 shadow-[0_18px_55px_rgba(15,23,42,0.55)] transition-transform duration-200 hover:-translate-y-[6px] hover:shadow-[0_22px_64px_-36px_rgba(15,23,42,0.62)] md:min-w-[260px] lg:min-w-[300px] sm:h-[260px]",
         highlightPosition === 1 ? "hidden sm:block" : "",
         highlightPosition === 2 ? "hidden lg:block" : "",
-        "sm:h-[220px] md:h-[240px]",
+        "",
       )}
     >
       <div className="relative h-full w-full">
@@ -165,7 +165,7 @@ function SolutionCard({
         <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/60" />
       </div>
 
-      <div className="absolute inset-0 flex h-full flex-col justify-between p-5 sm:p-8">
+      <div className="absolute inset-0 flex h-full flex-col justify-between px-4 py-4 sm:px-5 sm:py-5">
         <div className="flex flex-wrap gap-2 text-[11px] uppercase tracking-wide text-slate-100">
           <span className="rounded-full bg-white/15 px-2 py-0.5 backdrop-blur-sm">
             {solution.type.replace(/-/g, " ")}

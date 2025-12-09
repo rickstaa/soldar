@@ -23,8 +23,8 @@ export function WhyNameSection() {
       blurb: "Scale GPU capacity instantly based on demand. No reservations, no idle cost, no over-provisioning.",
     },
     {
-      id: "decentralized",
       title: "Decentralized & resilient",
+      id: "decentralized",
       blurb: "Distributed GPU infrastructure designed to keep real-time pipelines online, even during failures or spikes.",
     },
   ];
@@ -32,7 +32,10 @@ export function WhyNameSection() {
   const [activeFeatureId, setActiveFeatureId] = useState<string>("realtime");
 
   return (
-    <section id="why-name-io" className="border-t border-white/5 bg-[#05070f] py-24">
+    <section
+      id="why-name-io"
+      className="border-t border-white/5 bg-gradient-to-b from-[#05070f] via-[#05070f] to-[#070a12] pt-20 pb-24"
+    >
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 sm:gap-10 lg:flex-row lg:items-start">
         <div className="flex-1 max-w-lg lg:pt-1">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sky-300">Why {siteConfig.name}</p>
@@ -68,8 +71,8 @@ export function WhyNameSection() {
                     </p>
                     <p
                       className={cn(
-                        "mt-2 text-sm text-slate-400 transition-all duration-300 ease-out",
-                        isActive ? "opacity-100 max-h-24" : "opacity-0 max-h-0 overflow-hidden",
+                        "mt-2 text-sm text-slate-400 transition-opacity duration-300 ease-out min-h-[48px]",
+                        isActive ? "opacity-100" : "opacity-0",
                       )}
                     >
                       {feature.blurb}

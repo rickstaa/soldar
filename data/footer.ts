@@ -7,10 +7,10 @@ export const footerLinks: FooterLinkSection[] = [
   {
     title: "Product",
     links: [
-      { label: "Solutions", href: "#solutions" },
-      { label: "Builder", href: "#builder" },
+      { label: "Solutions", href: "/dashboard/solutions" },
+      { label: "Builder", href: "/dashboard/builder" },
       { label: "Pricing", href: "#pricing" },
-      { label: "Docs", href: "/docs" },
+      { label: "Docs", href: "#" },
     ],
   },
   {
@@ -18,7 +18,6 @@ export const footerLinks: FooterLinkSection[] = [
     links: [
       { label: "About", href: "/about" },
       { label: "Blog", href: "/blog" },
-      { label: "Careers", href: "/careers" },
       { label: "Contact", href: "/contact" },
     ],
   },
@@ -27,8 +26,6 @@ export const footerLinks: FooterLinkSection[] = [
     links: [
       { label: "Terms", href: "/terms" },
       { label: "Privacy", href: "/privacy" },
-      { label: "Security", href: "/security" },
-      { label: "Release log", href: "/changelog" },
     ],
   },
 ];

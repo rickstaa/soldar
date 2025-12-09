@@ -6,8 +6,8 @@ import { siteConfig } from "@/lib/site-config";
 
 export function FooterSection() {
   return (
-    <footer className="relative overflow-hidden border-t border-white/8 bg-[#060914]">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+    <footer className="relative overflow-hidden border-t border-white/5 bg-[#05070f] py-10">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-8 lg:flex-row lg:justify-between">
           <div className="space-y-3 lg:max-w-sm">
             <Logo />

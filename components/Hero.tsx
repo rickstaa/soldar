@@ -149,7 +149,7 @@ export function HeroSection() {
 
   return (
     <section
-      className="relative isolate min-h-screen overflow-hidden pt-24 pb-36 sm:pt-32 sm:pb-44"
+      className="relative isolate min-h-screen overflow-hidden pt-32 pb-24 sm:pt-36 sm:pb-28"
       {...handlers}
     >
       <HeroBackground
@@ -197,9 +197,10 @@ export function HeroSection() {
           </Button>
           <Button
             variant="ghost"
+            asChild
             className="select-none h-10 rounded-full border border-white/12 bg-white/5 px-5 text-slate-100 shadow-sm transition hover:border-white/25 hover:bg-white/10 hover:text-white"
           >
-            Talk to us
+            <Link href="/contact">Talk to us</Link>
           </Button>
         </div>
       </div>

@@ -29,7 +29,7 @@ export function PricingSection() {
   );
 
   return (
-    <section id="pricing" className="border-t border-white/5 bg-[#05070f] py-24">
+    <section id="pricing" className="border-t border-white/5 bg-[#05070f] pt-20 pb-24">
       <div className="mx-auto max-w-4xl px-4 text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sky-300">Transparent pricing</p>
         <h2 className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">

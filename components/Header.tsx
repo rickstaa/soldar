@@ -45,7 +45,7 @@ function DesktopNav() {
                   {navSolutions.map((solution) => (
                     <NavigationMenuLink asChild key={solution.title}>
                       <Link
-                        href={solution.endpoint ?? "#"}
+                        href="/dashboard/solutions"
                         className="group flex items-start gap-2 rounded-lg px-1.5 py-1.5 text-left transition hover:bg-white/8"
                       >
                         <span className="space-y-1">
@@ -63,7 +63,7 @@ function DesktopNav() {
               </div>
               <NavigationMenuLink asChild>
                 <Link
-                  href="#"
+                  href="/dashboard/solutions"
                   className="mt-2 flex items-center justify-between rounded-xl px-4 py-3 text-left transition hover:bg-white/8"
                 >
                   <div className="space-y-0.5">
@@ -239,7 +239,7 @@ function MobileDrawer({ open, shown, mobileLinks, expandedSection, onToggleSecti
                         {item.children.map((child) => (
                           <Link
                             key={child.title}
-                            href={child.endpoint ?? "#"}
+                            href="/dashboard/solutions"
                             className="block rounded-lg px-2 py-2 text-sm font-semibold text-slate-400 transition hover:bg-white/5 hover:text-white"
                             onClick={onClose}
                           >
@@ -247,7 +247,7 @@ function MobileDrawer({ open, shown, mobileLinks, expandedSection, onToggleSecti
                           </Link>
                         ))}
                         <Link
-                          href="#"
+                          href="/dashboard/solutions"
                           className="group flex items-center justify-between rounded-lg px-2 py-3 text-sm font-semibold text-slate-400 transition hover:bg-white/5 hover:text-white"
                           onClick={onClose}
                         >
