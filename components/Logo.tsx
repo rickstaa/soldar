@@ -41,7 +41,7 @@ export function LogoMark({
         )}
       />
       <Image
-        src="/cube.png"
+        src="/cube.svg"
         alt={`${siteConfig.name} logo`}
         width={size}
         height={size}

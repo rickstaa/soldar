@@ -123,7 +123,7 @@ function DashboardLayoutInner({
           >
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-white shadow-inner shadow-black/20 transition duration-200 group-hover:scale-105">
               <Image
-                src="/cube.png"
+                src="/cube.svg"
                 alt={siteConfig.name}
                 width={22}
                 height={22}
@@ -380,7 +380,7 @@ function DashboardLayoutInner({
         >
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 text-white shadow-inner shadow-black/20 transition duration-200 group-hover:scale-105">
             <Image
-              src="/cube.png"
+              src="/cube.svg"
               alt={siteConfig.name}
               width={20}
               height={20}
